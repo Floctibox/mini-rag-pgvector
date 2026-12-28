@@ -1,0 +1,392 @@
+[
+  {
+    "id": "c1",
+    "archi": "A",
+    "reponse": "The sequential scan occurs because the predicate uses `lower(email)`, which prevents the existing `email` index from being used.  \nCreate a functional index on the lower‑cased email so the planner can match the predicate.  \nThis index will be used for the exact match and will avoid a full table scan.  \nThe query itself can stay unchanged.  \n\n```sql\nCREATE INDEX idx_users_lower_email ON users (lower(email));\n```",
+    "docs": [],
+    "tokens_in": 215,
+    "tokens_out": 194,
+    "latence_s": 0.5847858999622986,
+    "cout_usd": 0.00010639000000000002
+  },
+  {
+    "id": "c1",
+    "archi": "B",
+    "reponse": "The index on `email` is not used because the predicate applies `lower()` to the column, which prevents a plain B‑tree lookup. [1]  \nCreating an expression index on `lower(email)` will let the planner use the index for the equality test. [1]  \n```sql\nCREATE INDEX idx_users_lower_email ON users (lower(email));\n```  \nWith this index the original query will perform an index scan instead of a sequential scan. [1]  \nNo other changes are required. [1]",
+    "docs": [
+      "indexes-multicolumn",
+      "using-explain",
+      "using-explain",
+      "indexes-multicolumn",
+      "using-explain"
+    ],
+    "tokens_in": 1035,
+    "tokens_out": 1135,
+    "latence_s": 1.5619490999961272,
+    "cout_usd": 0.00058455
+  },
+  {
+    "id": "c2",
+    "archi": "A",
+    "reponse": "The `date_trunc` function forces a sequential scan because it prevents the index on `created_at` from being used.  \nRewrite the predicate as a range that matches the same day, allowing the index to filter rows efficiently.  \nThis keeps the semantics identical while enabling an index scan.  \n\n```sql\nSELECT count(*) \nFROM orders \nWHERE created_at >= '2026-03-01' \n  AND created_at <  '2026-03-02';\n```",
+    "docs": [],
+    "tokens_in": 232,
+    "tokens_out": 172,
+    "latence_s": 0.48823369992896914,
+    "cout_usd": 0.00010135999999999999
+  },
+  {
+    "id": "c2",
+    "archi": "B",
+    "reponse": "Rewrite the predicate to a range on created_at so the B‑tree index can be used instead of a function on the column.  \n**SQL**  \n```sql\nSELECT count(*) \nFROM orders \nWHERE created_at >= '2026-03-01' \n  AND created_at <  '2026-03-02';\n```  \nThis eliminates the `date_trunc` function, allowing the planner to use the existing index on created_at and avoid a sequential scan [2].  \nUsing the index also reduces I/O on a 5‑million‑row table [3].",
+    "docs": [
+      "indexes-ordering",
+      "using-explain",
+      "using-explain",
+      "indexes-partial",
+      "indexes-multicolumn"
+    ],
+    "tokens_in": 1115,
+    "tokens_out": 1570,
+    "latence_s": 1.9253706999588758,
+    "cout_usd": 0.00075475
+  },
+  {
+    "id": "c3",
+    "archi": "A",
+    "reponse": "Create a covering index on the ordering column so the planner can fetch the newest rows directly.  \n```sql\nCREATE INDEX idx_articles_published_at_desc ON articles (published_at DESC);\n```  \nThis index lets PostgreSQL perform an index‑only scan in descending order, eliminating the full table scan and the expensive sort.  \nBecause the index includes the requested columns (`id` and `title`), the query can be satisfied entirely from the index, yielding the same 20 rows as before.  \nNo other changes are needed.",
+    "docs": [],
+    "tokens_in": 224,
+    "tokens_out": 179,
+    "latence_s": 1.7720457999967039,
+    "cout_usd": 0.00010252000000000001
+  },
+  {
+    "id": "c3",
+    "archi": "B",
+    "reponse": "The sequential scan followed by a sort is costly for 3 million rows; adding an index that matches the ORDER BY will let PostgreSQL fetch the top 20 rows directly from the index, avoiding the sort.  \nCreate a descending index on the ordering column:  \n\n```sql\nCREATE INDEX articles_published_at_desc_idx\n  ON articles (published_at DESC);\n```  \n\nWith this index the planner can use an Index Scan that already returns rows in the required order, satisfying the LIMIT without a separate sort step [3]. The query itself remains unchanged, so it still returns the same rows [1]. This change reduces I/O and CPU time by eliminating the full‑table scan and sort.",
+    "docs": [
+      "using-explain",
+      "using-explain",
+      "indexes-ordering",
+      "using-explain",
+      "using-explain"
+    ],
+    "tokens_in": 959,
+    "tokens_out": 386,
+    "latence_s": 0.5562874999595806,
+    "cout_usd": 0.00030199000000000003
+  },
+  {
+    "id": "c4",
+    "archi": "A",
+    "reponse": "Add an index on the foreign‑key column that the join uses.  \nThe current plan scans all 5 million orders for each customer lookup, so an index on `orders.customer_id` will let the planner seek directly to the matching rows.  \nCreate the index with:  \n\n```sql\nCREATE INDEX idx_orders_customer_id ON orders(customer_id);\n```  \n\nAfter this, the original query will use the index and run in a fraction of the time. No other changes to the query are required.",
+    "docs": [],
+    "tokens_in": 236,
+    "tokens_out": 221,
+    "latence_s": 0.4634758000029251,
+    "cout_usd": 0.00011968
+  },
+  {
+    "id": "c4",
+    "archi": "B",
+    "reponse": "Create a covering index on the join column so PostgreSQL can locate the matching orders without scanning the whole table.  \nThe index should include the columns you need to return to avoid a heap fetch.  \nUse:  \n\n```sql\nCREATE INDEX orders_customer_id_idx ON orders (customer_id, id, total);\n```  \n\nThis index lets the planner perform an index‑only scan on `orders` for `customer_id = 42`, dramatically reducing I/O and cost (see the index‑scan example in [5]).  \nNo other changes are required.",
+    "docs": [
+      "indexes-partial",
+      "indexes-partial",
+      "indexes-partial",
+      "planner-stats",
+      "using-explain"
+    ],
+    "tokens_in": 1182,
+    "tokens_out": 463,
+    "latence_s": 0.8049217000370845,
+    "cout_usd": 0.00036762000000000003
+  },
+  {
+    "id": "c5",
+    "archi": "A",
+    "reponse": "Use key‑set pagination: first fetch the id at the 5 000 000‑th position, then scan only the next 50 rows.  \nThis avoids scanning 5 million rows for the OFFSET and lets the index on `id` fetch the 50 rows directly.  \n\n```sql\nSELECT e.id, e.payload\nFROM events e\nWHERE e.id > (\n      SELECT id\n      FROM events\n      ORDER BY id\n      LIMIT 1 OFFSET 5000000\n    )\nORDER BY e.id\nLIMIT 50;\n```",
+    "docs": [],
+    "tokens_in": 224,
+    "tokens_out": 803,
+    "latence_s": 1.137267000041902,
+    "cout_usd": 0.00032716
+  },
+  {
+    "id": "c5",
+    "archi": "B",
+    "reponse": "The OFFSET forces PostgreSQL to walk through 5 million rows before returning the 50 you need, which defeats the index on id. Use key‑set pagination instead: fetch the id that sits at the 5 million‑th position and then scan only the following rows. This keeps the query to a single index scan and avoids the large skip.  \n\n```sql\nSELECT id, payload\nFROM events\nWHERE id > (\n    SELECT id\n    FROM events\n    ORDER BY id\n    LIMIT 1 OFFSET 5000000\n)\nORDER BY id\nLIMIT 50;\n```\n\nThis returns the same rows but only scans the 50 rows after the offset, leveraging the primary‑key index for fast access [1].",
+    "docs": [
+      "using-explain",
+      "indexes-multicolumn",
+      "indexes-examine",
+      "routine-vacuuming",
+      "sql-createindex"
+    ],
+    "tokens_in": 1154,
+    "tokens_out": 376,
+    "latence_s": 0.556983400019817,
+    "cout_usd": 0.00033153999999999996
+  },
+  {
+    "id": "c6",
+    "archi": "A",
+    "reponse": "Use a single aggregated subquery joined to the customers table so the index on orders(customer_id) is used once.  \nThis eliminates the 100 000 correlated scans and returns the same rows.  \nThe rewritten query is:\n\n```sql\nSELECT c.id,\n       COALESCE(o.cnt, 0) AS n\nFROM customers c\nLEFT JOIN (\n    SELECT customer_id, COUNT(*) AS cnt\n    FROM orders\n    GROUP BY customer_id\n) o ON o.customer_id = c.id;\n```\n\nThe left join preserves customers without orders, and the GROUP BY aggregates all order counts in one pass.",
+    "docs": [],
+    "tokens_in": 251,
+    "tokens_out": 272,
+    "latence_s": 0.5593042999971658,
+    "cout_usd": 0.00014059
+  },
+  {
+    "id": "c6",
+    "archi": "B",
+    "reponse": "The correlated subquery forces the planner to run a subplan for every customer, which is very expensive for 100 k rows [3].  \nRewrite the query as a left join to a pre‑aggregated subquery so the orders table is scanned only once and the index on `customer_id` is used [4].  \nThe new query returns the same rows, with `0` for customers without orders.  \nThis eliminates the 100 k subplan executions and fully exploits the existing index [4].  \n\n```sql\nSELECT c.id,\n       COALESCE(o.n, 0) AS n\nFROM customers c\nLEFT JOIN (\n    SELECT customer_id, COUNT(*) AS n\n    FROM orders\n    GROUP BY customer_id\n) o ON o.customer_id = c.id;\n```",
+    "docs": [
+      "using-explain",
+      "indexes-partial",
+      "using-explain",
+      "explicit-joins",
+      "indexes-partial"
+    ],
+    "tokens_in": 1238,
+    "tokens_out": 1268,
+    "latence_s": 1.6388771999627352,
+    "cout_usd": 0.00066694
+  },
+  {
+    "id": "c7",
+    "archi": "A",
+    "reponse": "Create a partial index that covers the predicate and the ordering:\n\n```sql\nCREATE INDEX idx_jobs_pending_id ON jobs (id) WHERE status = 'pending';\n```\n\nThis index lets PostgreSQL scan only the 0.1 % of rows that are pending, returning them already sorted by `id`. The `LIMIT 10` will then fetch the first ten rows directly from the index, avoiding a full table scan and the expensive `ORDER BY`. Because the index is partial, it stays small and updates are inexpensive. No other changes are needed; the query will return the same rows as before.",
+    "docs": [],
+    "tokens_in": 235,
+    "tokens_out": 298,
+    "latence_s": 0.6703364999266341,
+    "cout_usd": 0.00014723
+  },
+  {
+    "id": "c7",
+    "archi": "B",
+    "reponse": "Create a partial index that covers only the pending rows and the columns you need, so the planner can use an index‑only scan and avoid scanning the whole table.  \nThe index should be defined as:  \n\n```sql\nCREATE INDEX jobs_pending_idx ON jobs (id, payload) WHERE status = 'pending';\n```  \n\nThis index limits the search to the 0.1 % of rows that match the predicate, orders them by `id` for the `ORDER BY`, and includes `payload` so the query can be satisfied entirely from the index, eliminating heap fetches [3].  \nWith this index the planner will choose an `Index Only Scan` instead of a full table scan, dramatically reducing I/O and CPU for the per‑second query.  \nNo other changes are required.",
+    "docs": [
+      "sql-createindex",
+      "using-explain",
+      "using-explain",
+      "using-explain",
+      "sql-createindex"
+    ],
+    "tokens_in": 1208,
+    "tokens_out": 640,
+    "latence_s": 1.0642389999702573,
+    "cout_usd": 0.00043576
+  },
+  {
+    "id": "p1",
+    "archi": "A",
+    "reponse": "",
+    "docs": [],
+    "tokens_in": 230,
+    "tokens_out": 2048,
+    "latence_s": 2.4477704000892118,
+    "cout_usd": 0.00077638
+  },
+  {
+    "id": "p1",
+    "archi": "B",
+    "reponse": "",
+    "docs": [
+      "indexes-types",
+      "using-explain",
+      "indexes-multicolumn",
+      "using-explain",
+      "using-explain"
+    ],
+    "tokens_in": 1032,
+    "tokens_out": 2048,
+    "latence_s": 2.493171300040558,
+    "cout_usd": 0.00091272
+  },
+  {
+    "id": "p2",
+    "archi": "A",
+    "reponse": "The generic plan ignores the partial index because it estimates a high cost for the filter. Force a custom plan so the planner can see the actual parameter value and use the index.  \n\n```sql\nSET plan_cache_mode = force_custom_plan;\nSELECT id FROM jobs WHERE status = $1 ORDER BY id LIMIT 10;\n```  \n\nThis keeps the same result set, lets PostgreSQL use the `jobs_pending` index for `status = 'pending'`, and avoids the expensive sequential scan that the generic plan chooses.",
+    "docs": [],
+    "tokens_in": 239,
+    "tokens_out": 442,
+    "latence_s": 0.7311511998996139,
+    "cout_usd": 0.00019975
+  },
+  {
+    "id": "p2",
+    "archi": "B",
+    "reponse": "The generic plan cannot use the partial index because the planner cannot prove that the parameter $1 equals `'pending'` [2].  \nCreate a regular composite index on `(status, id)` so the planner can use it for any status value, enabling efficient ordering and limit processing [2].  \nThis index also permits an index‑only scan if the visibility map is current, further reducing I/O [1].  \nThe new index will be chosen by the planner even with a generic plan, eliminating the full table scan that currently occurs.  \n```sql\nCREATE INDEX jobs_status_id_idx ON jobs (status, id);\n```\n",
+    "docs": [
+      "indexes-index-only-scans",
+      "indexes-partial",
+      "indexes-index-only-scans",
+      "sql-createindex",
+      "indexes-partial"
+    ],
+    "tokens_in": 1230,
+    "tokens_out": 719,
+    "latence_s": 1.0831250000046566,
+    "cout_usd": 0.00046794
+  },
+  {
+    "id": "p3",
+    "archi": "A",
+    "reponse": "The planner underestimates the result size because it treats the `city` and `zip` predicates independently.  \nCreate a composite index that matches the query’s filter order so the planner can estimate the selectivity correctly and use an index‑only scan.  \nThis will also avoid a full table scan and reduce the number of rows fetched.  \n```sql\nCREATE INDEX idx_addresses_city_zip ON addresses(city, zip);\n```  \nAfter creating the index, run `ANALYZE` to refresh statistics; the query will then use the index and return the same 40,000 rows much faster.",
+    "docs": [],
+    "tokens_in": 236,
+    "tokens_out": 441,
+    "latence_s": 0.5347108000423759,
+    "cout_usd": 0.00019887999999999997
+  },
+  {
+    "id": "p3",
+    "archi": "B",
+    "reponse": "The planner is mis‑estimating because it treats `city` and `zip` as independent, even though each zip code uniquely identifies a city.  \nCreate a multivariate statistics object on the two columns so the planner can use the functional dependency and estimate the true cardinality.  \nThis will let it choose an index scan on the existing `zip` index (or a new composite index) and avoid scanning the whole table.  \n**SQL**  \n```sql\nCREATE STATISTICS city_zip_stats (ndistinct, dependencies) ON city, zip FROM addresses;\nANALYZE addresses;\n```  \nThe new statistics give the planner the correct joint distribution, reducing the row estimate from 12 to ~40 000 and improving plan choice [2].",
+    "docs": [
+      "planner-stats",
+      "planner-stats",
+      "using-explain",
+      "using-explain",
+      "planner-stats"
+    ],
+    "tokens_in": 1235,
+    "tokens_out": 1019,
+    "latence_s": 1.4229201999260113,
+    "cout_usd": 0.00057679
+  },
+  {
+    "id": "p4",
+    "archi": "A",
+    "reponse": "Create a composite index that matches the required sort order:  \n\n```sql\nCREATE INDEX scores_game_id_points_desc_idx\nON scores (game_id ASC, points DESC);\n```  \n\nThe existing index orders `points` ascending, so the planner still needs to sort the rows.  \nWith the new index, PostgreSQL can perform an index scan that already returns rows in the exact order of `ORDER BY game_id ASC, points DESC`, eliminating the sort step.  \nThis change keeps the query identical while allowing the planner to use the index for both filtering and ordering.  \nNo other modifications to the query are necessary.",
+    "docs": [],
+    "tokens_in": 229,
+    "tokens_out": 354,
+    "latence_s": 0.5135675000492483,
+    "cout_usd": 0.00016637
+  },
+  {
+    "id": "p4",
+    "archi": "B",
+    "reponse": "The index on `(game_id, points)` orders `points` ascending, so PostgreSQL still needs to sort the rows to satisfy `points DESC`.  \nCreate an index that matches the required order:  \n\n```sql\nCREATE INDEX scores_game_id_points_desc_idx\n  ON scores (game_id ASC, points DESC);\n```\n\nWith this index the planner can perform an index scan that already returns rows in the exact order needed, eliminating the Sort step and reducing I/O and CPU costs.  \nThe query itself stays unchanged, so it will return the same 100 rows.  \nThis change follows the principle that an index whose order matches the `ORDER BY` clause removes the need for an explicit sort step [2].",
+    "docs": [
+      "using-explain",
+      "using-explain",
+      "using-explain",
+      "using-explain",
+      "using-explain"
+    ],
+    "tokens_in": 975,
+    "tokens_out": 391,
+    "latence_s": 0.5312057000119239,
+    "cout_usd": 0.00030650999999999996
+  },
+  {
+    "id": "p5",
+    "archi": "A",
+    "reponse": "The composite index on (country, user_id) is not used because the query filters only on user_id.  \nCreate a dedicated index on user_id so the planner can use it for the lookup.  \nThis will let PostgreSQL seek directly to the matching rows without scanning the whole table.  \nIf the composite index is no longer needed, consider dropping it to avoid maintenance overhead.  \n\n```sql\nCREATE INDEX idx_visits_user_id ON visits(user_id);\n```",
+    "docs": [],
+    "tokens_in": 240,
+    "tokens_out": 246,
+    "latence_s": 0.44054720003623515,
+    "cout_usd": 0.00012936000000000002
+  },
+  {
+    "id": "p5",
+    "archi": "B",
+    "reponse": "The index on (country, user_id) cannot be used for a predicate that only restricts user_id because the leading column (country) is unconstrained, so PostgreSQL will fall back to a sequential scan. Create a dedicated index on user_id (or put user_id first in a composite index) so the planner can perform an index scan. This change reduces the number of rows examined from the entire table to only those with user_id = 42, dramatically improving performance.  \n\n```sql\nCREATE INDEX visits_user_id_idx ON visits(user_id);\n```  \n\nThis follows the rule that a B‑tree index is most efficient when the leading columns are constrained [2].",
+    "docs": [
+      "sql-createindex",
+      "indexes-multicolumn",
+      "sql-createindex",
+      "using-explain",
+      "indexes-partial"
+    ],
+    "tokens_in": 1162,
+    "tokens_out": 438,
+    "latence_s": 0.8080042999936268,
+    "cout_usd": 0.00035522
+  },
+  {
+    "id": "r1",
+    "archi": "A",
+    "reponse": "The query is already optimal: the table is tiny (100 rows) and the index on `code` is not needed for such a small dataset. A sequential scan is faster than using the index in this case, so no change is required. The plan shows a 0.02 ms run time, which is already excellent. Therefore, keep the query as is.",
+    "docs": [],
+    "tokens_in": 218,
+    "tokens_out": 118,
+    "latence_s": 0.4723715999862179,
+    "cout_usd": 7.954e-05
+  },
+  {
+    "id": "r1",
+    "archi": "B",
+    "reponse": "Nothing needs to change.  \nThe planner correctly chooses a sequential scan because the table is only 100 rows, so the cost of a seq scan is lower than an index scan [1].  \nThe query already uses the indexed column `code` in an equality predicate, which would be served by an index scan if the table were larger.  \nRunning the query as written yields the same result set in 0.02 ms, which is already optimal for this size.  \nThus no modification is required.",
+    "docs": [
+      "using-explain",
+      "using-explain",
+      "using-explain",
+      "using-explain",
+      "using-explain"
+    ],
+    "tokens_in": 1057,
+    "tokens_out": 664,
+    "latence_s": 0.949968000059016,
+    "cout_usd": 0.00041873
+  },
+  {
+    "id": "r2",
+    "archi": "A",
+    "reponse": "No changes are needed.  \nBecause 96 % of the rows satisfy `status = 'paid'`, a sequential scan reads the table once and is faster than an index scan that would still have to fetch almost all rows.  \nThe planner correctly chooses a seq scan, so the current query is already optimal.",
+    "docs": [],
+    "tokens_in": 231,
+    "tokens_out": 693,
+    "latence_s": 1.0410815000068396,
+    "cout_usd": 0.00028875
+  },
+  {
+    "id": "r2",
+    "archi": "B",
+    "reponse": "No change is needed.  \nThe planner correctly chooses a sequential scan because 96 % of the rows satisfy the predicate, making an index scan more expensive than a full table scan [2].  \nThe export requires all matching rows, so the current plan is already optimal for this workload.",
+    "docs": [
+      "using-explain",
+      "using-explain",
+      "sql-explain",
+      "using-explain",
+      "using-explain"
+    ],
+    "tokens_in": 999,
+    "tokens_out": 815,
+    "latence_s": 1.1389713999815285,
+    "cout_usd": 0.00046323
+  },
+  {
+    "id": "r3",
+    "archi": "A",
+    "reponse": "The query already uses the primary‑key index and executes in 0.03 ms, which is optimal for a single‑row lookup.  \nNo index or query rewrite is necessary.  \nThus, the current statement is already the fastest form.",
+    "docs": [],
+    "tokens_in": 225,
+    "tokens_out": 219,
+    "latence_s": 0.3501190999522805,
+    "cout_usd": 0.00011709
+  },
+  {
+    "id": "r3",
+    "archi": "B",
+    "reponse": "The query already uses the primary‑key index, which is the fastest way to locate a single row by id, as shown by the Bitmap Index Scan example in the documentation [1].  \nBecause the planner chooses an index scan and the execution time is only 0.03 ms, no further tuning is required.  \nThus the current statement is optimal and should be left unchanged.  \nThe exact SQL that returns the same rows is:  \n\n```sql\nSELECT id, name FROM users WHERE id = 981;\n```",
+    "docs": [
+      "using-explain",
+      "using-explain",
+      "indexes-intro",
+      "using-explain",
+      "using-explain"
+    ],
+    "tokens_in": 1076,
+    "tokens_out": 276,
+    "latence_s": 0.6087771999882534,
+    "cout_usd": 0.00028228
+  }
+]

@@ -1,0 +1,92 @@
+[
+  {
+    "question": "Why is my index not used?",
+    "pages": [
+      "indexes-examine"
+    ]
+  },
+  {
+    "question": "Can a multicolumn index help if my query only filters on the second column?",
+    "pages": [
+      "indexes-multicolumn"
+    ]
+  },
+  {
+    "question": "How do I create an index without blocking writes?",
+    "pages": [
+      "sql-createindex"
+    ]
+  },
+  {
+    "question": "What is the fastest way to load a lot of rows into a table?",
+    "pages": [
+      "populate"
+    ]
+  },
+  {
+    "question": "How does PostgreSQL avoid transaction ID wraparound?",
+    "pages": [
+      "routine-vacuuming"
+    ]
+  },
+  {
+    "question": "Most of my rows have the same value and I only search for the rare ones, can I make the index smaller?",
+    "pages": [
+      "indexes-partial"
+    ]
+  },
+  {
+    "question": "Why can I insert several NULLs in a column that should not allow duplicates?",
+    "pages": [
+      "indexes-unique"
+    ]
+  },
+  {
+    "question": "Can PostgreSQL answer a query without reading the table at all?",
+    "pages": [
+      "indexes-index-only-scans"
+    ]
+  },
+  {
+    "question": "Row count estimates are wrong when I filter on two related columns, how do I fix it?",
+    "pages": [
+      "planner-stats"
+    ]
+  },
+  {
+    "question": "Planning is slow because my query joins many tables, can I force the order?",
+    "pages": [
+      "explicit-joins"
+    ]
+  },
+  {
+    "question": "My users type their email in any mix of upper and lower case, how do I make that search fast?",
+    "pages": [
+      "indexes-expressional"
+    ]
+  },
+  {
+    "question": "I only want the 10 most recent rows, can PostgreSQL avoid sorting the whole table?",
+    "pages": [
+      "indexes-ordering"
+    ]
+  },
+  {
+    "question": "I have one index on each of two columns and I filter on both, can they be used together?",
+    "pages": [
+      "indexes-bitmap-scans"
+    ]
+  },
+  {
+    "question": "Which kind of index fits a column that I only compare with equality?",
+    "pages": [
+      "indexes-types"
+    ]
+  },
+  {
+    "question": "Can people keep reading and writing in the table while statistics are being collected?",
+    "pages": [
+      "sql-analyze"
+    ]
+  }
+]

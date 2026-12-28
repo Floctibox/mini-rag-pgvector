@@ -1,0 +1,10 @@
+jupyter
+python-dotenv
+requests
+beautifulsoup4
+numpy
+sentence-transformers
+psycopg[binary]
+pgvector
+google-genai
+groq

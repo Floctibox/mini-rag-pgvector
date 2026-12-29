@@ -1,0 +1,260 @@
+[
+  {
+    "question": "Why is my index not used?",
+    "famille": "classique",
+    "pages": [
+      "indexes-examine"
+    ],
+    "preuve": ""
+  },
+  {
+    "question": "Can a multicolumn index help if my query only filters on the second column?",
+    "famille": "classique",
+    "pages": [
+      "indexes-multicolumn"
+    ],
+    "preuve": ""
+  },
+  {
+    "question": "How do I create an index without blocking writes?",
+    "famille": "classique",
+    "pages": [
+      "sql-createindex"
+    ],
+    "preuve": ""
+  },
+  {
+    "question": "What is the fastest way to load a lot of rows into a table?",
+    "famille": "classique",
+    "pages": [
+      "populate"
+    ],
+    "preuve": ""
+  },
+  {
+    "question": "How does PostgreSQL avoid transaction ID wraparound?",
+    "famille": "classique",
+    "pages": [
+      "routine-vacuuming"
+    ],
+    "preuve": ""
+  },
+  {
+    "question": "Most of my rows have the same value and I only search for the rare ones, can I make the index smaller?",
+    "famille": "classique",
+    "pages": [
+      "indexes-partial"
+    ],
+    "preuve": ""
+  },
+  {
+    "question": "Why can I insert several NULLs in a column that should not allow duplicates?",
+    "famille": "classique",
+    "pages": [
+      "indexes-unique"
+    ],
+    "preuve": ""
+  },
+  {
+    "question": "Can PostgreSQL answer a query without reading the table at all?",
+    "famille": "classique",
+    "pages": [
+      "indexes-index-only-scans"
+    ],
+    "preuve": ""
+  },
+  {
+    "question": "Row count estimates are wrong when I filter on two related columns, how do I fix it?",
+    "famille": "classique",
+    "pages": [
+      "planner-stats"
+    ],
+    "preuve": ""
+  },
+  {
+    "question": "Planning is slow because my query joins many tables, can I force the order?",
+    "famille": "classique",
+    "pages": [
+      "explicit-joins"
+    ],
+    "preuve": ""
+  },
+  {
+    "question": "My users type their email in any mix of upper and lower case, how do I make that search fast?",
+    "famille": "classique",
+    "pages": [
+      "indexes-expressional"
+    ],
+    "preuve": ""
+  },
+  {
+    "question": "I only want the 10 most recent rows, can PostgreSQL avoid sorting the whole table?",
+    "famille": "classique",
+    "pages": [
+      "indexes-ordering"
+    ],
+    "preuve": ""
+  },
+  {
+    "question": "I have one index on each of two columns and I filter on both, can they be used together?",
+    "famille": "classique",
+    "pages": [
+      "indexes-bitmap-scans"
+    ],
+    "preuve": ""
+  },
+  {
+    "question": "Which kind of index fits a column that I only compare with equality?",
+    "famille": "classique",
+    "pages": [
+      "indexes-types"
+    ],
+    "preuve": ""
+  },
+  {
+    "question": "Can people keep reading and writing in the table while statistics are being collected?",
+    "famille": "classique",
+    "pages": [
+      "sql-analyze"
+    ],
+    "preuve": ""
+  },
+  {
+    "question": "How can I shrink a bloated table without blocking the people who read and write in it?",
+    "famille": "nouveaute",
+    "pages": [
+      "sql-repack",
+      "release-19"
+    ],
+    "preuve": "repack"
+  },
+  {
+    "question": "How can I make the planner keep the same plan for a query?",
+    "famille": "nouveaute",
+    "pages": [
+      "pgplanadvice",
+      "pgstashadvice",
+      "release-19"
+    ],
+    "preuve": "pg_plan_advice"
+  },
+  {
+    "question": "Can INSERT give me back the existing row when there is a conflict, without updating it?",
+    "famille": "nouveaute",
+    "pages": [
+      "sql-insert",
+      "release-19"
+    ],
+    "preuve": "do select"
+  },
+  {
+    "question": "Can COPY replace invalid values with NULL instead of stopping?",
+    "famille": "nouveaute",
+    "pages": [
+      "sql-copy",
+      "release-19"
+    ],
+    "preuve": "set_null"
+  },
+  {
+    "question": "Can autovacuum use several workers to clean the indexes of one table?",
+    "famille": "nouveaute",
+    "pages": [
+      "runtime-config-vacuum",
+      "routine-vacuuming",
+      "release-19"
+    ],
+    "preuve": "autovacuum_max_parallel_workers"
+  },
+  {
+    "question": "Can I still log in through a RADIUS server?",
+    "famille": "nouveaute",
+    "pages": [
+      "release-19"
+    ],
+    "preuve": "radius"
+  },
+  {
+    "question": "Are generated columns stored on disk if I do not say anything?",
+    "famille": "nouveaute",
+    "pages": [
+      "ddl-generated-columns",
+      "sql-createtable",
+      "release-18"
+    ],
+    "preuve": "virtual"
+  },
+  {
+    "question": "How do I let someone run VACUUM on a table without making them its owner?",
+    "famille": "nouveaute",
+    "pages": [
+      "ddl-priv",
+      "sql-grant",
+      "sql-vacuum",
+      "release-17"
+    ],
+    "preuve": "maintain"
+  },
+  {
+    "question": "Can I back up only what changed since the last backup?",
+    "famille": "nouveaute",
+    "pages": [
+      "continuous-archiving",
+      "release-17"
+    ],
+    "preuve": "incremental"
+  },
+  {
+    "question": "pg_stat_autovacuum_scores",
+    "famille": "mot_exact",
+    "pages": [
+      "monitoring-stats",
+      "release-19"
+    ],
+    "preuve": "pg_stat_autovacuum_scores"
+  },
+  {
+    "question": "What is the default value of default_toast_compression?",
+    "famille": "mot_exact",
+    "pages": [
+      "runtime-config-client",
+      "release-19"
+    ],
+    "preuve": "default_toast_compression"
+  },
+  {
+    "question": "What does max_locks_per_transaction control?",
+    "famille": "mot_exact",
+    "pages": [
+      "runtime-config-locks",
+      "release-19"
+    ],
+    "preuve": "max_locks_per_transaction"
+  },
+  {
+    "question": "io_method",
+    "famille": "mot_exact",
+    "pages": [
+      "runtime-config-resource",
+      "release-18"
+    ],
+    "preuve": "io_method"
+  },
+  {
+    "question": "What is the difference between ts_rank and ts_rank_cd?",
+    "famille": "mot_exact",
+    "pages": [
+      "textsearch-controls"
+    ],
+    "preuve": "ts_rank_cd"
+  },
+  {
+    "question": "How do I use pg_stat_progress_repack?",
+    "famille": "mot_exact",
+    "pages": [
+      "progress-reporting",
+      "release-19"
+    ],
+    "preuve": "pg_stat_progress_repack"
+  }
+]

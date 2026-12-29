@@ -1,0 +1,751 @@
+[
+  {
+    "id": "c1",
+    "archi": "seul",
+    "reponse": "Indexes may be ignored for several common reasons:\n\n1. **Query planner chooses a sequential scan** – if `enable_seqscan` is `on` (default) and the estimated cost of a seqscan is lower than an index scan, PostgreSQL will pick it.  \n2. **Missing or unsuitable index** – the index must match the query’s predicates and order; otherwise the planner cannot use it.  \n3. **Out‑of‑date statistics** – run `ANALYZE` (or `VACUUM ANALYZE`) so the planner knows the true row counts and distribution.  \n4. **Low selectivity or small table** – for very small tables or highly selective predicates, a seqscan can be cheaper than an index scan.  \n5. **Disabled index scan** – `enable_indexscan` (default `on`) or `enable_indexonlyscan` (default `on`) may be set to `off`.  \n6. **Wrong data type or cast** – if the query casts a column (e.g., `WHERE col = 'value'::text` on an integer column), the index on the original type cannot be used.  \n\nUse `EXPLAIN (ANALYZE, BUFFERS)` to see the planner’s decision and adjust the above settings or rewrite the query accordingly.",
+    "tokens_in": 133,
+    "tokens_out": 391,
+    "latence_s": 0.60845889999473,
+    "cout_usd": 0.00016337,
+    "docs": []
+  },
+  {
+    "id": "c1",
+    "archi": "v2",
+    "reponse": "1. The planner may not have up‑to‑date statistics, so it assumes default selectivity values and prefers a sequential scan; run `ANALYZE test1;` (default cost of a sequential scan is 100.0, see §24.1.3).  \n2. If the query uses a different operator or function than the one the index was built on, the index is not applicable; for example, an index on `to_tsvector('english', body)` will only be used by `WHERE to_tsvector('english', body) @@ 'a & b'` (see §12.2.2).  \n3. The indexed column must appear on the left side of a comparison that is a member of the index’s operator class; if the clause is `constant = id` the planner can flip it, but only if the operator has a commutator in the class (see §11.1).  \n4. The index may be too small to be worthwhile: if the estimated number of matching rows fits in one disk page, the planner will still choose a sequential scan (see §2).  \n5. Runtime parameters can force the planner to use the index: set `SET enable_seqscan = off;` or `SET enable_nestloop = off;` and re‑run the query; if it still chooses a seqscan, the index is truly unsuitable (see §19.7.1).  \n6. Finally, verify the plan with `EXPLAIN (ANALYZE, BUFFERS) SELECT ...;` to see whether the index is considered and why it was rejected; adjust `random_page_cost` or `cpu_tuple_cost` if cost estimates are misleading (see §19.7.2).",
+    "tokens_in": 1878,
+    "tokens_out": 499,
+    "latence_s": 0.9534317000070587,
+    "cout_usd": 0.0004989,
+    "docs": [
+      "indexes-intro",
+      "indexes-examine",
+      "textsearch-tables",
+      "sql-dropindex"
+    ]
+  },
+  {
+    "id": "c2",
+    "archi": "seul",
+    "reponse": "No. PostgreSQL can use a multicolumn index only when the query filters on the first column, or on the first and second columns together. A predicate that references only the second column will not trigger the index unless the first column is also constrained by an equality or a constant value. For example:\n\n```sql\nCREATE INDEX idx ON mytable(col1, col2);\nSELECT * FROM mytable WHERE col2 = 'x';   -- index not used\nSELECT * FROM mytable WHERE col1 = 5 AND col2 = 'x';   -- index used\n```\n\nThus, a multicolumn index does not help if the query filters solely on the second column. If you need fast lookups on the second column alone, create a separate single‑column index:\n\n```sql\nCREATE INDEX idx_col2 ON mytable(col2);\n```\n\nThe default index type is `btree`, and the default fillfactor is 90 %.",
+    "tokens_in": 143,
+    "tokens_out": 847,
+    "latence_s": 1.3065028999990318,
+    "cout_usd": 0.00032923,
+    "docs": []
+  },
+  {
+    "id": "c2",
+    "archi": "v2",
+    "reponse": "Yes.  \nA multicolumn B‑tree index can be used when the query only references the second column, but it will still scan the entire range of the first column, so the benefit is limited. The planner may still employ the index, but the scan will not be pruned by the first column’s values, and the cost may be higher than a single‑column index on that column alone.  \nFor GiST, GIN, and BRIN indexes, the index can be used effectively with a predicate on any subset of the columns, so a query that filters only on the second column can still benefit from a multicolumn index of those types.  \nIn practice, if the workload frequently queries only the second column, creating a dedicated single‑column index on that column is usually more efficient, unless the first column has very few distinct values and skip‑scan optimization can reduce the scan size.  \n(See §11.3 for B‑tree behavior and §11.5 for bitmap‑scan combination options.)",
+    "tokens_in": 2070,
+    "tokens_out": 400,
+    "latence_s": 0.8922312000067905,
+    "cout_usd": 0.0004959000000000001,
+    "docs": [
+      "indexes-multicolumn",
+      "indexes-bitmap-scans"
+    ]
+  },
+  {
+    "id": "c3",
+    "archi": "seul",
+    "reponse": "Use **`CREATE INDEX CONCURRENTLY`**.  \n```sql\nCREATE INDEX CONCURRENTLY idx_name ON table_name (column_name);\n```  \nThis command acquires only a shared lock on the table, so inserts, updates, and deletes can continue while the index is built.  \nIt cannot be run inside a transaction block and requires the role that owns the table (or superuser).  \nThe default `fillfactor` for the new index is 90, unless you specify `WITH (fillfactor = N)`.  \nAfter the command finishes, the index is usable and no write operations were blocked.",
+    "tokens_in": 136,
+    "tokens_out": 595,
+    "latence_s": 0.8939852000039537,
+    "cout_usd": 0.00023731999999999998,
+    "docs": []
+  },
+  {
+    "id": "c3",
+    "archi": "v2",
+    "reponse": "Use the **CONCURRENTLY** keyword in a `CREATE INDEX` statement.  \n```sql\nCREATE INDEX CONCURRENTLY idx_sales_quantity\n    ON sales_table (quantity);\n```  \nThis creates the index in a separate transaction that does not lock the table for writes; only reads are allowed during the build.  \nThe command **must not be run inside a transaction block** (i.e., it cannot be wrapped in `BEGIN … COMMIT`).  \nAfter the index is built it becomes valid automatically; if the build fails an “INVALID” index is left behind and must be dropped or rebuilt with `REINDEX INDEX CONCURRENTLY`.  \nNote that concurrent index builds are not supported on partitioned tables and only one concurrent build can run per table at a time.  \n[1] sql‑createindex, Building Indexes Concurrently; [3] sql‑createindex, Examples.",
+    "tokens_in": 2055,
+    "tokens_out": 429,
+    "latence_s": 0.8165477000002284,
+    "cout_usd": 0.00050379,
+    "docs": [
+      "sql-createindex",
+      "indexes-intro",
+      "sql-createindex",
+      "sql-reindex"
+    ]
+  },
+  {
+    "id": "c4",
+    "archi": "seul",
+    "reponse": "The fastest bulk load is a binary‑format `COPY` into an **UNLOGGED** table with WAL disabled:  \n\n1. `CREATE UNLOGGED TABLE tablename (...);` (default is logged)  \n2. `SET synchronous_commit = off;` (default is on)  \n3. `ALTER TABLE tablename DISABLE TRIGGER ALL;` (default is enabled)  \n4. `COPY tablename FROM '/path/file' WITH (FORMAT binary);` (default format is text, delimiter tab, null string empty, header false)  \n5. After the load, `ALTER TABLE tablename ENABLE TRIGGER ALL;` and recreate any indexes with `CREATE INDEX CONCURRENTLY idx_name ON tablename (...);` (default index type is B‑tree)  \n6. Finally run `VACUUM ANALYZE tablename;` (default `vacuum_freeze_min_age` is 50 000 000).",
+    "tokens_in": 141,
+    "tokens_out": 2212,
+    "latence_s": 2.6084808000014164,
+    "cout_usd": 0.0008202899999999999,
+    "docs": []
+  },
+  {
+    "id": "c4",
+    "archi": "v2",
+    "reponse": "The quickest bulk load is with **COPY**.  \nUse a single `COPY tablename FROM 'file' WITH (FORMAT csv)` (or `FORMAT text` if you prefer) so that PostgreSQL streams the rows directly into the table without per‑row INSERT parsing or WAL writes when `wal_level = minimal`.  \nIf you can drop indexes and foreign‑key constraints first, load the data, then recreate them; this removes the per‑row trigger and index updates that otherwise slow the load [1].  \n`COPY` can also be accelerated with the `FREEZE` option (`COPY tablename FROM 'file' WITH (FREEZE)`), which freezes rows only if the table was created or truncated in the current subtransaction and no cursors or older snapshots are held [4].  \nThe default `COPY` format is `text`, delimiter `\\t`, quote `\"` and escape `\\`, and it does not use `DEFAULT VALUES` unless you explicitly specify `DEFAULT VALUES`.  \nThus, `COPY` (optionally with `FREEZE` and after dropping indexes/constraints) is the fastest method for loading millions of rows.",
+    "tokens_in": 1562,
+    "tokens_out": 540,
+    "latence_s": 0.7435074999957578,
+    "cout_usd": 0.00045994000000000004,
+    "docs": [
+      "populate",
+      "populate",
+      "populate",
+      "sql-copy",
+      "dml-insert"
+    ]
+  },
+  {
+    "id": "c5",
+    "archi": "seul",
+    "reponse": "PostgreSQL tracks transaction IDs (XIDs) in a 32‑bit counter; when the counter nears wraparound the system forces a freeze of old tuples to keep XIDs unique.  \nThe freeze is performed by the VACUUM command with the FREEZE option, e.g. `VACUUM (FREEZE) tablename;`.  \nThe autovacuum daemon automatically runs such freezes when a table’s oldest XID exceeds the parameter `autovacuum_freeze_max_age`, which defaults to **200 000 000**.  \nIndividual tables are also frozen when their oldest XID exceeds `vacuum_freeze_table_age` (default **200 000 000**) or when any tuple’s age exceeds `vacuum_freeze_min_age` (default **200 000 000**).  \nThe system’s global freeze limits are set by `freeze_min_age` (default **200 000 000**) and `freeze_max_age` (default **400 000 000**), which trigger a mandatory VACUUM to avoid wraparound.  \nIf a table cannot be frozen in time, PostgreSQL will refuse new writes and raise an error until a manual `VACUUM (FREEZE)` is executed.",
+    "tokens_in": 136,
+    "tokens_out": 2294,
+    "latence_s": 2.8482623000018066,
+    "cout_usd": 0.0008489599999999998,
+    "docs": []
+  },
+  {
+    "id": "c5",
+    "archi": "v2",
+    "reponse": "PostgreSQL prevents transaction‑ID (XID) wraparound by automatically “freezing” old row versions so that their xmin is treated as the special **FrozenTransactionId** (always older than any normal XID) [1][2].  \nThe autovacuum daemon runs a **VACUUM (FREEZE)** on tables when the age of the newest XID exceeds the parameter **autovacuum_freeze_max_age** (default 2 000 000 000) or when a table’s oldest XID exceeds **vacuum_freeze_table_age** (default 1 500 000) [4].  \nYou can also manually freeze a table with the command `VACUUM (FREEZE) tablename;` or `VACUUM (FREEZE, VERBOSE) tablename;`.  \nThe freeze process sets a flag bit (or replaces xmin with FrozenTransactionId in older releases) so that the row is considered older than any future transaction [4].  \nIf a cluster approaches the wraparound threshold, you can run PostgreSQL in **single‑user mode** and `TRUNCATE` or `DROP` unneeded tables to avoid the need for a full vacuum [3].  \nKey parameters and defaults: `vacuum_freeze_min_age = 500000`, `vacuum_freeze_table_age = 1500000`, `autovacuum_freeze_max_age = 2000000000`.",
+    "tokens_in": 794,
+    "tokens_out": 560,
+    "latence_s": 0.7877977000025567,
+    "cout_usd": 0.00033658,
+    "docs": [
+      "routine-vacuuming",
+      "routine-vacuuming",
+      "routine-vacuuming",
+      "routine-vacuuming",
+      "routine-vacuuming"
+    ]
+  },
+  {
+    "id": "c6",
+    "archi": "seul",
+    "reponse": "Yes. Create a **partial index** that only covers the rare rows.  \n```sql\nCREATE INDEX idx_rare\n  ON mytable (rare_col)\n  WHERE rare_col <> 'common_value';\n```\nThe index will contain only the rows that satisfy the predicate, so its size is reduced.  \nThe default index type is **B‑tree**; no other options are required.  \nIf you need to include additional columns in the index, use `INCLUDE (col1, col2)` after the column list.  \nThis approach keeps the index small while still allowing fast look‑ups of the rare values.",
+    "tokens_in": 150,
+    "tokens_out": 2113,
+    "latence_s": 3.4142896000121254,
+    "cout_usd": 0.0007861799999999999,
+    "docs": []
+  },
+  {
+    "id": "c6",
+    "archi": "v2",
+    "reponse": "Yes – use a **partial index** that only covers the rows you actually query.  \nCreate it with a `WHERE` clause that matches the rare values, e.g.:\n\n```sql\nCREATE INDEX idx_rare_col ON mytable (col)\nWHERE col = 'rare_value';\n```\n\nThe index will contain only the entries for rows that satisfy the predicate, so its size is proportional to the number of rare rows, not the whole table.  \nIf the query also needs other columns, add an `INCLUDE` clause to make it a covering index:\n\n```sql\nCREATE INDEX idx_rare_col_cover ON mytable (col)\nWHERE col = 'rare_value'\nINCLUDE (other_col1, other_col2);\n```\n\nPartial indexes are described in §11.8 of the documentation [3].  \nThey are smaller and faster to maintain than a full‑table index when the predicate selects a small subset of rows.",
+    "tokens_in": 1625,
+    "tokens_out": 400,
+    "latence_s": 0.8857397999963723,
+    "cout_usd": 0.00042025000000000005,
+    "docs": [
+      "indexes-expressional",
+      "textsearch-indexes",
+      "indexes-partial",
+      "indexes-index-only-scans",
+      "indexes-index-only-scans"
+    ]
+  },
+  {
+    "id": "c7",
+    "archi": "seul",
+    "reponse": "In PostgreSQL a `UNIQUE` constraint is implemented with a unique index.  \nThe index treats `NULL` values as **not equal** to each other, so the index allows many `NULL`s to be inserted.  \nThe default behavior of a unique index is therefore “allow multiple NULLs”; no option changes this.  \nTo forbid duplicate `NULL`s you must either add a `NOT NULL` constraint (`ALTER TABLE tab ADD CONSTRAINT col_not_null CHECK (col IS NOT NULL);`) or create a partial unique index that excludes `NULL`s (`CREATE UNIQUE INDEX idx ON tab (col) WHERE col IS NOT NULL;`).  \nThe `WHERE` clause is the only option that changes the default; it has no parameters other than the column expression.  \nThus, the reason you can insert several `NULL`s is that the unique constraint’s default semantics consider each `NULL` distinct.",
+    "tokens_in": 142,
+    "tokens_out": 737,
+    "latence_s": 1.0433602999983123,
+    "cout_usd": 0.00028946,
+    "docs": []
+  },
+  {
+    "id": "c7",
+    "archi": "v2",
+    "reponse": "In PostgreSQL a `UNIQUE` constraint (or a unique index) treats `NULL` values as **distinct** by default, so the constraint does not reject rows that contain `NULL` in the constrained column(s) [2][3].  \nBecause of this default, you can insert many rows with `NULL` in a column that otherwise must be unique.  \nIf you want `NULL` to be treated as equal and disallow duplicates, add the clause `NULLS NOT DISTINCT` to the constraint or index, e.g.:\n\n```sql\nCREATE TABLE t (\n    id   serial PRIMARY KEY,\n    code integer UNIQUE NULLS NOT DISTINCT\n);\n```\n\nor\n\n```sql\nCREATE UNIQUE INDEX idx_t_code ON t (code) NULLS NOT DISTINCT;\n```\n\nThe default null‑treatment in unique constraints is “distinct” (i.e., `NULLS DISTINCT`), which is why the duplicates are allowed unless you explicitly override it.",
+    "tokens_in": 1568,
+    "tokens_out": 418,
+    "latence_s": 0.7901593999995384,
+    "cout_usd": 0.00041704,
+    "docs": [
+      "sql-createtable",
+      "indexes-unique",
+      "ddl-constraints",
+      "sql-createtable",
+      "ddl-rowsecurity"
+    ]
+  },
+  {
+    "id": "c8",
+    "archi": "seul",
+    "reponse": "Yes, PostgreSQL can answer a query without reading the table if it can use an **index‑only scan**, which reads only the index and the visibility map.  \nAn index‑only scan is chosen automatically when all columns needed by the query are in the index and the visibility map shows all tuples are visible; you can force it by setting `SET enable_seqscan = off;` (default is `on`).  \nThe planner also uses `SET enable_indexonlyscan = on;` (default is `on`) and `SET enable_bitmapscan = on;` (default is `on`) to allow index‑only scans.  \nIf the query references a **materialized view**, PostgreSQL can return the cached result without touching the base table.  \nMaterialized views are created with `CREATE MATERIALIZED VIEW mv AS SELECT ...;` and refreshed with `REFRESH MATERIALIZED VIEW mv;`.  \nIn both cases, no table pages are read; only index pages or the materialized view’s storage is accessed.",
+    "tokens_in": 139,
+    "tokens_out": 1448,
+    "latence_s": 2.1895406000112416,
+    "cout_usd": 0.0005449099999999999,
+    "docs": []
+  },
+  {
+    "id": "c8",
+    "archi": "v2",
+    "reponse": "Yes. PostgreSQL can return a result set without touching the heap if an **index‑only scan** can satisfy the query.  \nAn index‑only scan reads only the index pages and, if the **visibility map** (see [1]) marks a page as “all visible”, it skips the heap fetch.  \nThe query must be able to be answered entirely from the index, i.e., the index must be a **covering index** that contains all columns referenced in the SELECT, WHERE, ORDER BY, and GROUP BY clauses (see [2]).  \nIf those conditions are met, PostgreSQL will execute the query using the index alone; otherwise it falls back to a regular index scan that fetches the heap tuples.  \nNote that a SELECT that omits the FROM clause (e.g., `SELECT 2+2;`) also requires no table access at all, as described in [5].  \nThus, PostgreSQL can answer a query without reading the table when an index‑only scan is possible and the visibility map permits it.",
+    "tokens_in": 1167,
+    "tokens_out": 429,
+    "latence_s": 0.856185299999197,
+    "cout_usd": 0.00035283,
+    "docs": [
+      "routine-vacuuming",
+      "indexes-index-only-scans",
+      "sql-createforeigntable",
+      "transaction-iso",
+      "sql-select"
+    ]
+  },
+  {
+    "id": "c9",
+    "archi": "seul",
+    "reponse": "When two columns are correlated, the planner can misestimate row counts because it only uses single‑column statistics.  \nCreate a multi‑column statistics object so the planner knows the joint distribution:  \n\n```sql\nCREATE STATISTICS s1 (mcv, n_distinct) ON col1, col2 FROM mytable;\n```  \n\nAfter creating the statistics, run  \n\n```sql\nANALYZE mytable;\n```  \n\nto collect the data.  \nYou can also increase the overall detail level with  \n\n```sql\nSET default_statistics_target = 1000;\n```  \n\n(the default is 100) before running ANALYZE.  \nIf you need per‑column control, use  \n\n```sql\nALTER TABLE mytable ALTER COLUMN col1 SET STATISTICS 0;\n```  \n\nto reset to the default. Once the extended statistics are in place, the planner will use them for accurate estimates on predicates involving both columns.",
+    "tokens_in": 145,
+    "tokens_out": 776,
+    "latence_s": 1.1346249000052921,
+    "cout_usd": 0.00030401000000000007,
+    "docs": []
+  },
+  {
+    "id": "c9",
+    "archi": "v2",
+    "reponse": "When the planner under‑ or over‑estimates rows for a predicate that involves two correlated columns, create an extended statistics object that captures their relationship and run ANALYZE.  \n```sql\n-- For functional dependency (e.g. a determines b)\nCREATE STATISTICS s_dep (dependencies) ON a, b FROM t1;\n-- For a known set of common value pairs\nCREATE STATISTICS s_mcv (mcv) ON a, b FROM t2;\n-- For correlated expressions or multi‑column ndistinct\nCREATE STATISTICS s_nd (ndistinct) ON date_trunc('month', a), date_trunc('day', a) FROM t3;\n```\nAfter creating the statistics object, execute `ANALYZE t1;` (or the relevant table) so the planner collects the new data.  \nThe planner will then use the dependency, MCV, or ndistinct information to adjust selectivity estimates, eliminating the wrong row‑count estimates shown in the examples [3] and [4].  \nNo other configuration changes are required; the default `ANALYZE` collects statistics automatically when a table reaches the `autovacuum_analyze_scale_factor` threshold (default 0.1).",
+    "tokens_in": 2027,
+    "tokens_out": 431,
+    "latence_s": 0.6204969999962486,
+    "cout_usd": 0.00049975,
+    "docs": [
+      "using-explain",
+      "release-18",
+      "sql-createstatistics",
+      "planner-stats"
+    ]
+  },
+  {
+    "id": "c10",
+    "archi": "seul",
+    "reponse": "PostgreSQL does not let you specify a join order directly in the SQL.  \nYou can only influence the planner by turning off the join or scan types you don’t want, e.g.:\n\n```sql\nSET enable_nestloop = off;      -- disables nested‑loop joins\nSET enable_hashjoin  = off;     -- disables hash joins\nSET enable_mergejoin = off;     -- disables merge joins\nSET enable_seqscan   = off;     -- disables sequential scans\nSET enable_indexscan = off;     -- disables index scans\nSET enable_bitmapscan = off;    -- disables bitmap scans\n```\n\nAll `enable_*` parameters default to `on` (true).  \nIf you need finer control, install an extension such as **pg_hint_plan** and use its hint syntax.",
+    "tokens_in": 142,
+    "tokens_out": 3914,
+    "latence_s": 4.323257800002466,
+    "cout_usd": 0.0014331799999999998,
+    "docs": []
+  },
+  {
+    "id": "c10",
+    "archi": "v2",
+    "reponse": "Yes – you can force the planner to follow a specific join order by using explicit JOIN syntax and setting the **join_collapse_limit** parameter to 1.  \nWrite the query with `JOIN … ON …` clauses (e.g. `SELECT … FROM a JOIN b ON … JOIN c ON …`) so the order is explicit, then execute `SET join_collapse_limit = 1;` (or `ALTER SYSTEM SET join_collapse_limit = 1;` and reload).  \nThe default value of **join_collapse_limit** is 8, which allows the planner to collapse up to eight joins into a single plan; setting it to 1 disables that collapse and forces the order you wrote.  \nIf subquery collapsing also slows planning, adjust **from_collapse_limit** (default 8) similarly, or set `SET from_collapse_limit = 8;` to keep the default.  \nYou may also consider turning off the genetic optimizer with `SET enable_geqo = off;` (default on) if the query has many tables.  \nThese changes are documented in the explicit‑JOIN section of the PostgreSQL 19 manual [1].",
+    "tokens_in": 1587,
+    "tokens_out": 589,
+    "latence_s": 0.9763665999926161,
+    "cout_usd": 0.00048183,
+    "docs": [
+      "explicit-joins"
+    ]
+  },
+  {
+    "id": "c11",
+    "archi": "seul",
+    "reponse": "Use the **citext** extension or an expression index on `lower(email)` to make equality lookups case‑insensitive.  \n```sql\nCREATE EXTENSION citext;                     -- default collation = database locale\nALTER TABLE users ALTER COLUMN email TYPE citext;  -- default index type = B‑tree\n```  \nIf you keep the column as `text`, create a functional B‑tree index:  \n```sql\nCREATE INDEX idx_users_email_lower ON users (lower(email));  -- default index type = B‑tree\n```  \nQuery with `WHERE lower(email) = lower($1)` (or simply `WHERE email = $1` when using citext).  \nFor pattern searches, add a trigram GIN index:  \n```sql\nCREATE INDEX idx_users_email_trgm ON users USING gin (email gin_trgm_ops);  -- default operator class = gin_trgm_ops\n```",
+    "tokens_in": 148,
+    "tokens_out": 1728,
+    "latence_s": 2.0470281000016257,
+    "cout_usd": 0.0006472399999999999,
+    "docs": []
+  },
+  {
+    "id": "c11",
+    "archi": "v2",
+    "reponse": "Use a functional index on the lower‑cased value of the column and compare with the same function in the query.  \n```sql\nCREATE INDEX email_lower_idx ON users ((lower(email)));\n```  \nThen search with:  \n```sql\nSELECT * FROM users WHERE lower(email) = lower($1);\n```  \nAlternatively, install the `citext` extension and change the column type:  \n```sql\nCREATE EXTENSION citext;\nALTER TABLE users ALTER COLUMN email TYPE citext;\n```  \nWith `citext` the equality operator is already case‑insensitive, so no extra index is needed beyond a normal B‑tree index on `email`.  \nBoth approaches give fast lookups regardless of the case the user types.",
+    "tokens_in": 1643,
+    "tokens_out": 402,
+    "latence_s": 0.739763400008087,
+    "cout_usd": 0.00042403000000000004,
+    "docs": [
+      "release-18",
+      "sql-createindex",
+      "textsearch-indexes",
+      "sql-altertsconfig",
+      "sql-droptsconfig"
+    ]
+  },
+  {
+    "id": "c12",
+    "archi": "seul",
+    "reponse": "",
+    "tokens_in": 145,
+    "tokens_out": 4096,
+    "latence_s": 4.713575000001583,
+    "cout_usd": 0.00149921,
+    "docs": []
+  },
+  {
+    "id": "c12",
+    "archi": "v2",
+    "reponse": "Yes – if you have an index that matches the ordering you need, PostgreSQL can fetch the 10 newest rows without sorting the whole table.  \nCreate a B‑tree index on the timestamp column in descending order:  \n\n```sql\nCREATE INDEX idx_mytable_ts_desc ON mytable (ts DESC);\n```  \n\nThe default B‑tree order is **ASC NULLS LAST**; specifying `DESC` (or `DESC NULLS FIRST`) changes the index order so a forward scan yields `ORDER BY ts DESC`.  \nThen run the query with an explicit order and limit:  \n\n```sql\nSELECT * FROM mytable\nORDER BY ts DESC\nLIMIT 10;\n```  \n\nThe planner will use the index scan (or an index‑only scan if the index covers all requested columns) and avoid a full sort, as described in §11.4 [4].  \nIf no such index exists, PostgreSQL will fall back to a sequential scan followed by a sort, which is the default behavior.",
+    "tokens_in": 2127,
+    "tokens_out": 601,
+    "latence_s": 1.019024699999136,
+    "cout_usd": 0.00057795,
+    "docs": [
+      "indexes-index-only-scans",
+      "applevel-consistency",
+      "sql-select",
+      "indexes-ordering"
+    ]
+  },
+  {
+    "id": "c13",
+    "archi": "seul",
+    "reponse": "Yes. PostgreSQL can combine two single‑column indexes in a **Bitmap Index Scan** when the query filters on both columns with an `AND` (or `OR`) predicate. The planner will generate a `Bitmap Heap Scan` that merges the two bitmap index scans, then fetches the matching rows. It will not use a single index for both columns unless you create a composite index on `(col1, col2)`. To see this, run:\n\n```sql\nEXPLAIN (ANALYZE, BUFFERS) SELECT * FROM tbl WHERE col1 = 5 AND col2 = 10;\n```\n\nThe plan will show `Bitmap Index Scan on idx_col1` and `Bitmap Index Scan on idx_col2` followed by a `Bitmap Heap Scan`. This is the default behavior; no special options are required.",
+    "tokens_in": 147,
+    "tokens_out": 569,
+    "latence_s": 0.8798158999998122,
+    "cout_usd": 0.00022983,
+    "docs": []
+  },
+  {
+    "id": "c13",
+    "archi": "v2",
+    "reponse": "Yes. PostgreSQL can combine two single‑column indexes when the query filters on both columns.  \nThe planner will perform a bitmap scan: it scans each index separately, builds a bitmap of matching row TIDs, and then ANDs the bitmaps together to find rows that satisfy both predicates.  \nThe combined bitmap is then used to fetch the actual rows in physical order.  \nIf you need the most efficient plan, a multicolumn index on (col1, col2) can sometimes be faster, but the two separate indexes will still be used together automatically.  \nThis behavior is described in the documentation on bitmap scans and index combination [1].",
+    "tokens_in": 1795,
+    "tokens_out": 254,
+    "latence_s": 0.6322761000046739,
+    "cout_usd": 0.00039659,
+    "docs": [
+      "indexes-bitmap-scans",
+      "indexes-ordering",
+      "indexes-multicolumn",
+      "indexes-multicolumn"
+    ]
+  },
+  {
+    "id": "c14",
+    "archi": "seul",
+    "reponse": "For a column that you only test with `=` (equality), the default **B‑tree** index is the most appropriate.  \nCreate it with:  \n\n```sql\nCREATE INDEX idx_col ON table_name USING btree (col);\n```  \n\nB‑tree is the default operator class for most data types, so you can omit `USING btree` and it will be used automatically.  \nHash indexes also support equality, but they are less robust and not the default.  \nThus, a B‑tree index is the recommended choice for pure equality comparisons.",
+    "tokens_in": 140,
+    "tokens_out": 220,
+    "latence_s": 0.512940400003572,
+    "cout_usd": 0.000103,
+    "docs": []
+  },
+  {
+    "id": "c14",
+    "archi": "v2",
+    "reponse": "For a column that is only ever compared with the `=` operator, a **hash index** is the most appropriate choice, because hash indexes are designed to support simple equality comparisons only [1].  \nCreate it with:  \n\n```sql\nCREATE INDEX idx_col_hash ON table_name USING hash (col_name);\n```  \n\nThe default hash index uses a 32‑bit hash code and does not support any other operators.  \nIf you prefer the default index type, PostgreSQL will create a **B‑tree** index, which also handles equality but is more general; it is created automatically when you run `CREATE INDEX idx_col ON table_name (col_name);`.",
+    "tokens_in": 1729,
+    "tokens_out": 302,
+    "latence_s": 0.6623154999979306,
+    "cout_usd": 0.00040265000000000006,
+    "docs": [
+      "indexes-types",
+      "indexes-multicolumn",
+      "sql-insert",
+      "indexes-unique"
+    ]
+  },
+  {
+    "id": "c15",
+    "archi": "seul",
+    "reponse": "In PostgreSQL 19 the **ANALYZE** command collects statistics by acquiring a **SHARE UPDATE EXCLUSIVE** lock on the target table.  \nThat lock is compatible with **SELECT** (AccessShareLock) and **INSERT** (RowShareLock) but is incompatible with **UPDATE**, **DELETE**, and **INSERT** that need a RowExclusiveLock, so concurrent reads are allowed but writes are blocked.  \nThe same lock mode is used by the autovacuum worker when it runs ANALYZE automatically.  \nThe default autovacuum setting is `autovacuum=on`, with `autovacuum_analyze_scale_factor=0.1` and `autovacuum_vacuum_scale_factor=0.2`, which trigger ANALYZE when the table has grown by 10 % or 20 % of its size, respectively.  \nIf you run **VACUUM ANALYZE** manually, it first acquires a ShareLock for VACUUM and then a SHARE UPDATE EXCLUSIVE lock for ANALYZE, still blocking writes.  \nTherefore, while statistics are being collected, SELECTs can continue but INSERT/UPDATE/DELETE operations must wait until the ANALYZE finishes.",
+    "tokens_in": 141,
+    "tokens_out": 1452,
+    "latence_s": 1.7418368999933591,
+    "cout_usd": 0.0005466900000000001,
+    "docs": []
+  },
+  {
+    "id": "c15",
+    "archi": "v2",
+    "reponse": "Yes.  \nThe **ANALYZE** command (or **VACUUM ANALYZE**) collects statistics by sampling rows; it takes only a **ShareLock** on the target table, which permits concurrent **SELECT**, **INSERT**, **UPDATE**, and **DELETE** operations.  \nThus users can continue reading and writing while statistics are being updated.  \nYou can run it on a whole table:  \n\n```sql\nANALYZE tablename;\n```  \n\nor on specific columns:  \n\n```sql\nANALYZE tablename(col1, col2);\n```  \n\nThe default number of most‑common‑value and histogram entries stored per column is controlled by **default_statistics_target** (default = 100) and can be overridden per column with **ALTER TABLE SET STATISTICS**.  \nThe statistics collection parameters such as **track_counts** (default = on) and **track_io_timing** (default = off) are set in *postgresql.conf* and can be changed per session with **SET** (superuser only).",
+    "tokens_in": 2049,
+    "tokens_out": 673,
+    "latence_s": 1.4526314000104321,
+    "cout_usd": 0.0005906100000000001,
+    "docs": [
+      "monitoring-stats",
+      "planner-stats",
+      "sql-createstatistics",
+      "routine-vacuuming",
+      "sql-analyze"
+    ]
+  },
+  {
+    "id": "n1",
+    "archi": "seul",
+    "reponse": "Use **pg_repack**.  \n1. Install the extension (`CREATE EXTENSION pg_repack;`).  \n2. Run the command: `pg_repack -d <dbname> -t <table_name>`.  \n   * `-d` specifies the database, `-t` the target table.  \n   * Optional flags: `--no-restore` (keep the original table until the new one is ready), `--no-verify`, `--verbose`.  \n3. pg_repack creates a new table, copies rows, then swaps names with a lightweight `ALTER TABLE RENAME`.  \n4. It only holds a short‑lived `ACCESS SHARE` lock for reads and a brief `ROW SHARE` lock for writes, so normal queries continue.  \n5. After the swap, the old table is dropped automatically.  \n6. No configuration defaults are required beyond the command options; the tool uses the current `vacuum_cost_delay` and `vacuum_cost_limit` settings for its internal VACUUM.",
+    "tokens_in": 145,
+    "tokens_out": 1707,
+    "latence_s": 2.137628099997528,
+    "cout_usd": 0.00063917,
+    "docs": []
+  },
+  {
+    "id": "n1",
+    "archi": "v2",
+    "reponse": "Use the new **REPACK** command that was added in PostgreSQL 19.  \n`REPACK TABLE CONCURRENTLY my_table;` will rebuild the table’s heap and its indexes, reclaiming unused space while keeping the table readable and writable for other sessions.  \nThe `CONCURRENTLY` keyword is required to avoid taking an ACCESS EXCLUSIVE lock; without it the command would block all reads and writes.  \nIf you also need to rebuild indexes without blocking, run `REINDEX TABLE CONCURRENTLY my_table;` (or `REINDEX INDEX CONCURRENTLY my_index;`).  \nBoth commands are available in PostgreSQL 19 and have no default parameters beyond the table or index name.  \nThus, `REPACK TABLE CONCURRENTLY` is the recommended way to shrink a bloated table without interrupting concurrent activity. [2]",
+    "tokens_in": 1817,
+    "tokens_out": 401,
+    "latence_s": 0.7769154999987222,
+    "cout_usd": 0.00045325,
+    "docs": [
+      "sql-reindex",
+      "release-19",
+      "ddl-partitioning",
+      "sql-truncate",
+      "sql-truncate"
+    ]
+  },
+  {
+    "id": "n2",
+    "archi": "seul",
+    "reponse": "Use the **plan_cache_mode** setting.  \n```sql\nSET plan_cache_mode = force_generic_plan;   -- forces the same generic plan for all executions\n```\nor  \n```sql\nSET plan_cache_mode = force_custom_plan;    -- forces a custom plan that is cached per execution\n```\nThe default value is `auto`, which lets PostgreSQL decide between generic and custom plans.  \nYou can set this per session, per transaction, or in `postgresql.conf` (`plan_cache_mode = auto`).  \nDisabling specific plan types (e.g., `SET enable_nestloop = off;`) can also help keep a consistent plan.",
+    "tokens_in": 140,
+    "tokens_out": 728,
+    "latence_s": 0.8594532999995863,
+    "cout_usd": 0.00028587999999999997,
+    "docs": []
+  },
+  {
+    "id": "n2",
+    "archi": "v2",
+    "reponse": "To force PostgreSQL to reuse the same plan for a query you can use the planner‑cache settings.  \n1. **Set the cache mode**:  \n   ```sql\n   SET plan_cache_mode = force_generic_plan;   -- or force_custom_plan\n   ```  \n   The default is `plan_cache_mode = auto`.  \n2. **Use a prepared statement** (or a `PREPARE`/`EXECUTE` pair). The planner will cache the chosen plan and reuse it for every execution of that prepared statement.  \n3. If you want to lock the plan to a specific plan type, disable alternatives with the `enable_*` parameters, e.g.  \n   ```sql\n   SET enable_seqscan = off;\n   SET enable_indexscan = off;\n   ```  \n   (All `enable_*` flags default to `on` as listed in [1]).  \n4. After the query runs, you can reset the settings with `RESET plan_cache_mode;` or `RESET enable_*;`.  \n\nUsing `plan_cache_mode = force_generic_plan` guarantees the same plan is used for each execution of the prepared statement, while `force_custom_plan` forces a new custom plan each time but still keeps it consistent across that single execution.",
+    "tokens_in": 2033,
+    "tokens_out": 714,
+    "latence_s": 1.111861700002919,
+    "cout_usd": 0.0006026499999999999,
+    "docs": [
+      "runtime-config-query",
+      "explicit-joins",
+      "using-explain"
+    ]
+  },
+  {
+    "id": "n3",
+    "archi": "seul",
+    "reponse": "Yes. Use `INSERT … ON CONFLICT … DO UPDATE` but set each column to its current value so nothing actually changes, and then `RETURNING *` to get the row that already existed.  \n\nExample:  \n\n```sql\nINSERT INTO mytable (id, name, value)\nVALUES (1, 'foo', 42)\nON CONFLICT (id) DO UPDATE\n  SET name = mytable.name,\n      value = mytable.value\nRETURNING *;\n```  \n\nThe `DO UPDATE` clause forces PostgreSQL to return the row that caused the conflict, while the `SET` assignments leave the row unchanged. No other options or defaults are required.",
+    "tokens_in": 144,
+    "tokens_out": 556,
+    "latence_s": 0.6718486000027042,
+    "cout_usd": 0.00022464000000000002,
+    "docs": []
+  },
+  {
+    "id": "n3",
+    "archi": "v2",
+    "reponse": "Yes. Use the **ON CONFLICT DO SELECT** clause, which returns the conflicting row without modifying it.  \nThe syntax is:  \n\n```sql\nINSERT INTO table_name (col1, col2, …)\nVALUES (val1, val2, …)\nON CONFLICT (conflict_target) DO SELECT\nRETURNING *;\n```\n\n`conflict_target` can be a column list or a named constraint; it must be supplied for DO SELECT.  \nThe clause may include an optional `WHERE` condition and a locking modifier (`FOR UPDATE`, `FOR SHARE`, etc.) as shown in example [2].  \n`DO SELECT` requires a `RETURNING` clause to output the row, and it does **not** perform any UPDATE.  \nThus, an INSERT can atomically return the existing row when a conflict occurs without changing it.",
+    "tokens_in": 1609,
+    "tokens_out": 318,
+    "latence_s": 0.6754021999950055,
+    "cout_usd": 0.00038801,
+    "docs": [
+      "sql-insert",
+      "sql-insert",
+      "sql-createpolicy"
+    ]
+  },
+  {
+    "id": "n4",
+    "archi": "seul",
+    "reponse": "No.  \n`COPY` will abort on a type‑mismatch or other invalid value; it does not have an option to silently replace such values with `NULL`.  \nThe only built‑in null handling is the `NULL` string option (default is the empty string) and the `FORCE_NULL`/`FORCE_NOT_NULL` options, which only affect columns that are explicitly empty or non‑empty, not malformed data.  \nThus, to replace bad values you must pre‑process the file or use a staging table and `INSERT … ON CONFLICT` logic.",
+    "tokens_in": 137,
+    "tokens_out": 701,
+    "latence_s": 0.7898140999895986,
+    "cout_usd": 0.00027565,
+    "docs": []
+  },
+  {
+    "id": "n4",
+    "archi": "v2",
+    "reponse": "Yes. In PostgreSQL 19 you can tell COPY to replace an invalid input value with NULL instead of aborting the whole command.  \nUse the **ON_ERROR SET_NULL** option (or the older **error_action = set_null** parameter) when executing a **COPY FROM** statement.  \nThe default for this behavior is **stop** (i.e., the command fails) unless you specify **SET_NULL** [1][2].  \nThe option only applies to **COPY FROM** with **FORMAT text** or **csv**; it is not available for binary or json formats.  \nExample:  \n\n```sql\nCOPY mytable FROM '/path/file.csv'\n  WITH (FORMAT csv, HEADER, ON_ERROR SET_NULL);\n```  \n\nThis will replace any column that cannot be converted to its target type with NULL and continue processing the remaining rows.",
+    "tokens_in": 709,
+    "tokens_out": 276,
+    "latence_s": 0.6689818000013474,
+    "cout_usd": 0.00021989,
+    "docs": [
+      "sql-copy",
+      "release-19",
+      "sql-copy",
+      "sql-copy",
+      "sql-copy"
+    ]
+  },
+  {
+    "id": "n5",
+    "archi": "seul",
+    "reponse": "No. The autovacuum launcher spawns one worker per table; it does not start multiple workers to vacuum the same table’s indexes.  \nEach autovacuum worker runs a single `VACUUM` command that cleans all indexes of its assigned table in one pass.  \nThe total number of concurrent workers is limited by `autovacuum_max_workers` (default = 3).  \nIf you need parallel index cleanup you must run a manual `VACUUM` with the `-j` option (parallel vacuum) or use `VACUUM` with `PARALLEL` workers, but this is not performed automatically by autovacuum.  \nThus, autovacuum cannot use several workers to clean the indexes of one table.",
+    "tokens_in": 141,
+    "tokens_out": 734,
+    "latence_s": 0.8244772000034573,
+    "cout_usd": 0.00028821,
+    "docs": []
+  },
+  {
+    "id": "n5",
+    "archi": "v2",
+    "reponse": "Yes.  \nAutovacuum can launch parallel workers to clean a table’s indexes.  \nThe per‑table storage parameter **autovacuum_parallel_workers** (default 0) specifies how many workers a single autovacuum worker may spawn for the index‑vacuuming and index‑cleanup phases.  \nThe actual number of workers is further limited by the global setting **max_parallel_workers**.  \nThe maximum number of parallel workers that any autovacuum worker may use is also bounded by **autovacuum_max_parallel_workers** (default 0).  \nThus, if you set **autovacuum_parallel_workers** > 0 on a table, autovacuum will use several workers to clean that table’s indexes.  \n[1] [4]",
+    "tokens_in": 1932,
+    "tokens_out": 518,
+    "latence_s": 0.9452721999987261,
+    "cout_usd": 0.00051492,
+    "docs": [
+      "runtime-config-vacuum",
+      "routine-vacuuming",
+      "routine-vacuuming",
+      "release-19"
+    ]
+  },
+  {
+    "id": "n6",
+    "archi": "seul",
+    "reponse": "No. PostgreSQL 19 does not ship a built‑in RADIUS authentication method.  \nTo use RADIUS you must install a third‑party extension such as **pg_auth_radius** and then add a line like\n\n```\nhost all all 0.0.0.0/0 radius\n```\n\nin *pg_hba.conf*.  \nOtherwise you must rely on the native methods (password, scram‑sha‑256, LDAP, PAM, GSSAPI, SSPI, cert, etc.).",
+    "tokens_in": 137,
+    "tokens_out": 593,
+    "latence_s": 0.6857136999897193,
+    "cout_usd": 0.00023677,
+    "docs": []
+  },
+  {
+    "id": "n6",
+    "archi": "v2",
+    "reponse": "No. PostgreSQL 19 has removed RADIUS authentication entirely – the server variable and all RADIUS support were deleted in this release. Only the old UDP‑based RADIUS method existed, and it was removed because it was insecure. Therefore you cannot log in through a RADIUS server in PostgreSQL 19. [1]",
+    "tokens_in": 2046,
+    "tokens_out": 208,
+    "latence_s": 0.6429726000060327,
+    "cout_usd": 0.00042270000000000003,
+    "docs": [
+      "release-19",
+      "release-18",
+      "sql-createrole",
+      "sql-alterrole"
+    ]
+  },
+  {
+    "id": "n7",
+    "archi": "seul",
+    "reponse": "No.  \nIn PostgreSQL a generated column is **virtual** by default, so it is not written to disk unless you explicitly declare it as **STORED**.  \nThe syntax is:\n\n```sql\nCREATE TABLE t (\n    a int,\n    b int GENERATED ALWAYS AS (a + 1) VIRTUAL   -- default\n);\n```\n\nIf you want the value to be persisted, use:\n\n```sql\nb int GENERATED ALWAYS AS (a + 1) STORED\n```\n\nThe default is `VIRTUAL`; only `STORED` columns are materialized on disk.",
+    "tokens_in": 139,
+    "tokens_out": 341,
+    "latence_s": 0.4887019999878248,
+    "cout_usd": 0.00014638999999999999,
+    "docs": []
+  },
+  {
+    "id": "n7",
+    "archi": "v2",
+    "reponse": "No.  \nWhen you create a generated column without specifying `VIRTUAL` or `STORED`, PostgreSQL defaults to **VIRTUAL**.  \nA virtual generated column is computed on read and occupies no storage on disk.  \nOnly a column declared with `STORED` is written to disk on insert or update.  \nThus, by default generated columns are not stored on disk.  \n[1] [2]",
+    "tokens_in": 1953,
+    "tokens_out": 180,
+    "latence_s": 0.5674302999977954,
+    "cout_usd": 0.00039681000000000004,
+    "docs": [
+      "sql-createtable",
+      "ddl-generated-columns",
+      "sql-createforeigntable",
+      "sql-createpublication"
+    ]
+  },
+  {
+    "id": "n8",
+    "archi": "seul",
+    "reponse": "In PostgreSQL a user can run `VACUUM` on a table if they have **SELECT** privilege on that table.  \nGrant the privilege with:  \n\n```sql\nGRANT SELECT ON mytable TO someuser;\n```  \n\n(If the table is in a non‑public schema, also grant `USAGE` on the schema: `GRANT USAGE ON SCHEMA myschema TO someuser;`.)  \nAfter that, `someuser` can execute `VACUUM mytable;` without being the table’s owner.  \nNo other privileges or default values are required for a normal `VACUUM`.",
+    "tokens_in": 144,
+    "tokens_out": 392,
+    "latence_s": 0.6037919999944279,
+    "cout_usd": 0.00016560000000000001,
+    "docs": []
+  },
+  {
+    "id": "n8",
+    "archi": "v2",
+    "reponse": "To allow a non‑owner to vacuum a table, grant them the **MAINTAIN** privilege on that table.  \n```sql\nGRANT MAINTAIN ON TABLE your_table TO some_user;\n```  \nThe **MAINTAIN** privilege is required for manual VACUUM; database owners can vacuum all tables except shared catalogs, but ordinary users need this privilege [1].  \nAfter the grant, `some_user` can run `VACUUM your_table;` (or `VACUUM ANALYZE your_table;`).  \nRemember that VACUUM cannot be executed inside a transaction block and that it will acquire an ACCESS SHARE lock, not an ACCESS EXCLUSIVE lock, unless `FULL` is used.  \nNo other special configuration is needed; the default is that users have no MAINTAIN privilege until granted.",
+    "tokens_in": 1537,
+    "tokens_out": 342,
+    "latence_s": 0.7072133000037866,
+    "cout_usd": 0.00038441,
+    "docs": [
+      "sql-vacuum",
+      "sql-vacuum",
+      "sql-vacuum",
+      "routine-vacuuming",
+      "routine-vacuuming"
+    ]
+  },
+  {
+    "id": "n9",
+    "archi": "seul",
+    "reponse": "PostgreSQL does not provide a built‑in “incremental” backup command that copies only the rows that changed since the last backup.  \nThe usual strategy is to take a full base backup with **pg_basebackup** and then archive the WAL segments that record all changes.  \nA typical command is:  \n\n```\npg_basebackup -D /backups/2024-12-29 -Fp -Xs -P -R\n```\n\n* `-D` – destination directory (required).  \n* `-Fp` – plain‑text format (default).  \n* `-Xs` – stream WAL files to the backup (default when `archive_mode=on`).  \n* `-P` – show progress (default off).  \n* `-R` – write a recovery.conf file (default off).  \n\nThe WAL archive is enabled by setting in `postgresql.conf`:  \n\n```\narchive_mode = on          # default off\narchive_command = 'test ! -f /var/lib/postgresql/wal_archive/%f && cp %p /var/lib/postgresql/wal_archive/%f'  # example\nwal_level = replica        # default minimal\nmax_wal_senders = 3        # default 0\nwal_keep_size = 1GB        # default 0\n```\n\nWith these settings you can restore to any point in time by replaying the archived WAL files, effectively giving you an “incremental” restore.  \nIf you need a true incremental dump of only changed rows, you must use a third‑party tool such as **pgBackRest** or **Barman**, which track changes and create differential backups.",
+    "tokens_in": 138,
+    "tokens_out": 3768,
+    "latence_s": 4.039838800003054,
+    "cout_usd": 0.00137994,
+    "docs": []
+  },
+  {
+    "id": "n9",
+    "archi": "v2",
+    "reponse": "Yes. PostgreSQL 19 can perform an incremental file‑system backup that copies only the files that changed since the previous backup.  \n1. Enable WAL summarization in *postgresql.conf* or on the command line:  \n   ```conf\n   summarize_wal = on          # default is off\n   wal_summary_keep_time = 10d # default is 10 days (minutes if no unit)\n   ```  \n   (See [3].)  \n2. Ensure `wal_level` is not `minimal` (the server will refuse to start with `summarize_wal=on` if `wal_level=minimal`).  \n3. Take the first full backup normally:  \n   ```bash\n   pg_basebackup -D /backups/full\n   ```  \n4. For subsequent backups, use the incremental option pointing to the previous backup directory:  \n   ```bash\n   pg_basebackup -D /backups/incr1 --incremental /backups/full\n   ```  \n   (The `--incremental` flag is documented in [5] and uses the WAL‑summary files created by the summarizer.)  \n5. The incremental backup will stream only the changed files and the necessary WAL segments; the WAL‑summary files must still exist (they are kept for `wal_summary_keep_time` unless you delete them manually).  \n6. If you need to merge incremental and full backups into a single archive, run `pg_combinebackup` (also introduced in PostgreSQL 19).",
+    "tokens_in": 2043,
+    "tokens_out": 868,
+    "latence_s": 1.3458424999989802,
+    "cout_usd": 0.0006597899999999999,
+    "docs": [
+      "wal-intro",
+      "progress-reporting",
+      "runtime-config-wal",
+      "sql-release-savepoint",
+      "release-17"
+    ]
+  },
+  {
+    "id": "m1",
+    "archi": "seul",
+    "reponse": "The view **pg_stat_autovacuum_scores** reports the current autovacuum “scores” that the autovacuum daemon uses to decide which tables to vacuum or analyze.  \nIt contains one row per table and the following columns (exact names):  \n\n* `schemaname` – schema name of the table  \n* `tablename` – table name  \n* `relid` – OID of the table  \n* `vacuum_count` – number of manual VACUUMs run on the table  \n* `analyze_count` – number of manual ANALYZEs run on the table  \n* `vacuum_cost` – accumulated vacuum cost for the table  \n* `analyze_cost` – accumulated analyze cost for the table  \n* `vacuum_score` – current vacuum score (higher means more urgent)  \n* `analyze_score` – current analyze score  \n* `last_vacuum` – timestamp of the last VACUUM (manual or autovacuum)  \n* `last_autovacuum` – timestamp of the last autovacuum run  \n* `last_analyze` – timestamp of the last ANALYZE (manual or autovacuum)  \n* `last_autoanalyze` – timestamp of the last autovacuum analyze  \n* `vacuum_cost_delay` – vacuum cost delay setting for the table  \n* `vacuum_cost_limit` – vacuum cost limit setting for the table  \n* `analyze_cost_delay` – analyze cost delay setting for the table  \n* `analyze_cost_limit` – analyze cost limit setting for the table  \n* `vacuum_cost_scale` – vacuum cost scale setting for the table  \n* `analyze_cost_scale` – analyze cost scale setting for the table  \n\nThe view is refreshed automatically by the autovacuum worker and is intended for monitoring and tuning autovacuum behavior.",
+    "tokens_in": 138,
+    "tokens_out": 742,
+    "latence_s": 1.0702281999983825,
+    "cout_usd": 0.00029058,
+    "docs": []
+  },
+  {
+    "id": "m1",
+    "archi": "v2",
+    "reponse": "The view **pg_stat_autovacuum_scores** lists one row per table (including TOAST tables) in the current database.  \nIts columns are:  \n\n- **relid** (oid) – table OID  \n- **schemaname** (name) – schema name  \n- **relname** (name) – table name  \n- **score** (double precision) – maximum component score that autovacuum would use to sort tables  \n- **xid_score** (double precision) – transaction‑ID age component score  \n- **mxid_score** (double precision) – multixact‑ID age component score  \n- **vacuum_score** (double precision) – vacuum component score  \n- **vacuum_insert_score** (double precision) – vacuum‑insert component score  \n- **analyze_score** (double precision) – analyze component score  \n- **do_vacuum** (bool) – whether autovacuum would vacuum the table  \n- **do_analyze** (bool) – whether autovacuum would analyze the table  \n- **for_wraparound** (bool) – whether autovacuum would vacuum for wraparound prevention  \n\nThe view reflects the current source information used by autovacuum workers, but it may differ from the data seen by a worker at the time it builds its table list, so it is not a fully reliable indicator of the exact order of processing [1][2].",
+    "tokens_in": 1615,
+    "tokens_out": 452,
+    "latence_s": 0.8209487999993144,
+    "cout_usd": 0.00043727,
+    "docs": [
+      "monitoring-stats",
+      "routine-vacuuming",
+      "monitoring-stats",
+      "release-19"
+    ]
+  },
+  {
+    "id": "m2",
+    "archi": "seul",
+    "reponse": "The configuration parameter **default_toast_compression** controls the compression algorithm used for TOAST tables.  \nIts default value in PostgreSQL 19 is the string **\"pglz\"**.  \nThis value is set in the server’s default configuration and can be overridden in `postgresql.conf` or via `ALTER SYSTEM`.",
+    "tokens_in": 138,
+    "tokens_out": 1546,
+    "latence_s": 1.9111288999993121,
+    "cout_usd": 0.00058002,
+    "docs": []
+  },
+  {
+    "id": "m2",
+    "archi": "v2",
+    "reponse": "The parameter **default_toast_compression** defaults to **lz4** when PostgreSQL is compiled with LZ4 support; if LZ4 is not available, the default falls back to **pglz**【1】.",
+    "tokens_in": 671,
+    "tokens_out": 173,
+    "latence_s": 0.4028466000017943,
+    "cout_usd": 0.00017635000000000003,
+    "docs": [
+      "runtime-config-client",
+      "runtime-config-client",
+      "sql-altertable",
+      "sql-createtable",
+      "sql-createtable"
+    ]
+  },
+  {
+    "id": "m3",
+    "archi": "seul",
+    "reponse": "`max_locks_per_transaction` sets the maximum number of lock entries that a single transaction may acquire.  \nIt limits how many objects (tables, indexes, rows, etc.) a transaction can lock before PostgreSQL must spill locks to the shared memory pool.  \nThe default value is **64** lock entries per transaction.  \nThis default is chosen to balance memory usage and typical workloads; it can be increased with `ALTER SYSTEM SET max_locks_per_transaction = <value>;` or by editing `postgresql.conf`.  \nIf a transaction needs more locks than the limit, it will wait for existing locks to be released or for the limit to be raised.  \nThe setting is applied at server start‑up and can be changed only by restarting the cluster.",
+    "tokens_in": 142,
+    "tokens_out": 329,
+    "latence_s": 0.4053259999927832,
+    "cout_usd": 0.00014258,
+    "docs": []
+  },
+  {
+    "id": "m3",
+    "archi": "v2",
+    "reponse": "`max_locks_per_transaction` limits the number of distinct objects (e.g., tables) that a single server process or prepared transaction can lock at once. It defines the size of the shared lock table; no more than this many object locks can be held per transaction, though individual transactions may lock more if the total fits in the table. The default value is **128**. This setting can only be changed at server start and must match or exceed the value on a standby server. [1]",
+    "tokens_in": 921,
+    "tokens_out": 217,
+    "latence_s": 0.35691110001062043,
+    "cout_usd": 0.00023469000000000002,
+    "docs": [
+      "runtime-config-locks"
+    ]
+  },
+  {
+    "id": "m4",
+    "archi": "seul",
+    "reponse": "The `io_method` parameter accepts only two values:\n\n1. `native` – uses the operating‑system’s native file‑I/O calls.  \n2. `libc` – uses the C library’s `open`, `read`, `write`, etc. functions.\n\nThe default is `native` on all platforms except Windows, where the default is `libc`.",
+    "tokens_in": 142,
+    "tokens_out": 314,
+    "latence_s": 0.6362007999996422,
+    "cout_usd": 0.00013717999999999998,
+    "docs": []
+  },
+  {
+    "id": "m4",
+    "archi": "v2",
+    "reponse": "The `io_method` setting accepts the following enum values:\n\n- `worker` – uses worker processes for asynchronous I/O  \n- `io_uring` – uses the Linux io_uring interface (requires a build with `--with-liburing` / `-Dliburing`)  \n- `sync` – performs asynchronous‑eligible I/O synchronously  \n\nThe default value is `worker` [1].",
+    "tokens_in": 1373,
+    "tokens_out": 154,
+    "latence_s": 0.4479739999951562,
+    "cout_usd": 0.00028885,
+    "docs": [
+      "runtime-config-resource",
+      "monitoring-stats"
+    ]
+  },
+  {
+    "id": "m5",
+    "archi": "seul",
+    "reponse": "`ts_rank(vector, query, [weights])` and `ts_rank_cd(vector, query, [weights])` both return a `double precision` relevance score.  \nThe only difference is the normalization factor: `ts_rank` divides by the number of lexemes in the document, whereas `ts_rank_cd` divides by the number of distinct lexemes in the query (the “dense” ranking).  \nBoth functions accept the same optional `weights` array of four `float8` values; the default is `{0.1, 0.2, 0.3, 0.4}`.  \n`ts_rank_cd` was added in PostgreSQL 9.6 and is intended for ranking search results, while `ts_rank` is the original tf‑idf ranking.  \nBoth functions are invoked exactly as `ts_rank(my_tsvector, my_tsquery)` or `ts_rank_cd(my_tsvector, my_tsquery)`.  \nNo other options or parameters differ between the two functions.",
+    "tokens_in": 138,
+    "tokens_out": 1976,
+    "latence_s": 2.1761982000025455,
+    "cout_usd": 0.00073482,
+    "docs": []
+  },
+  {
+    "id": "m5",
+    "archi": "v2",
+    "reponse": "**ts_rank**  \n- Signature: `ts_rank([weights float4[]], tsvector, tsquery [, normalization integer]) → float4`  \n- Ranks a document only by the frequency of matching lexemes.  \n- Uses the same default weights `{0.1,0.2,0.4,1.0}` and default normalization `0`.  \n- Does **not** consider the positions of lexemes or any proximity information.  \n\n**ts_rank_cd**  \n- Signature: `ts_rank_cd([weights float4[]], tsvector, tsquery [, normalization integer]) → float4`  \n- Computes a *cover‑density* ranking that also takes the proximity of matching lexemes into account.  \n- Requires positional information; it ignores any “stripped” lexemes in the tsvector.  \n- Supports all the same weights and normalization flags as `ts_rank`, plus flag `4` (mean harmonic distance) which is only implemented by `ts_rank_cd`.  \n- Uses the same default weights `{0.1,0.2,0.4,1.0}` and default normalization `0`.  \n\nIn short, `ts_rank` measures relevance by term frequency alone, while `ts_rank_cd` adds proximity (cover density) to the calculation and can ignore stripped lexemes.",
+    "tokens_in": 1804,
+    "tokens_out": 1808,
+    "latence_s": 2.0600497999985237,
+    "cout_usd": 0.0009575599999999999,
+    "docs": [
+      "textsearch-controls",
+      "textsearch-dictionaries"
+    ]
+  },
+  {
+    "id": "m6",
+    "archi": "seul",
+    "reponse": "The view **pg_stat_progress_repack** reports progress for the following commands:\n\n1. **REPACK TABLE**  \n2. **REPACK INDEX**  \n3. **REPACK DATABASE**  \n\nThese are the only commands that populate the view with progress information.",
+    "tokens_in": 138,
+    "tokens_out": 323,
+    "latence_s": 0.4354606999986572,
+    "cout_usd": 0.00013974000000000001,
+    "docs": []
+  },
+  {
+    "id": "m6",
+    "archi": "v2",
+    "reponse": "The view **pg_stat_progress_repack** reports progress for the following commands:\n\n1. **REPACK** – the modern command that rewrites a table.  \n2. **CLUSTER** – the legacy spelling of REPACK, still supported for backward‑compatibility.  \n3. **VACUUM FULL** – which rewrites the table in place.  \n\nThese are the only commands that populate pg_stat_progress_repack; other commands such as ANALYZE or CREATE INDEX use separate progress views.",
+    "tokens_in": 1750,
+    "tokens_out": 187,
+    "latence_s": 0.3930637999874307,
+    "cout_usd": 0.00036482,
+    "docs": [
+      "progress-reporting",
+      "progress-reporting",
+      "progress-reporting",
+      "progress-reporting",
+      "release-19"
+    ]
+  }
+]

@@ -1,4 +1,4 @@
-"""Fourni : le modèle d'embedding et la connexion, partagés par tous les fichiers du projet."""
+"""Le modèle d'embedding et la connexion, partagés par tous les fichiers du projet."""
 import os
 from pathlib import Path
 

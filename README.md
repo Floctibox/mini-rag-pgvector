@@ -4,6 +4,8 @@ A RAG over the PostgreSQL documentation, built by hand (no LangChain) with Postg
 
 The first version lost its benchmark against the LLM alone. The second one wins it: **28 correct answers out of 30, against 14 for the same model without documentation.** Most of the gain comes from what the model cannot know, such as PostgreSQL 19 features.
 
+On top of it, a first **SQL agent**: it takes a slow query, reads its plan, searches the documentation, and tests its fix on a throwaway database. Code, not the model, decides whether the fix is proven.
+
 ## Example
 
 Same model, same instructions, same question. Answers from the benchmark run:
@@ -37,6 +39,25 @@ flowchart LR
 - **Search small, send big**: small chunks give precise vectors, full sections give the model enough context.
 - **Two searches**: embeddings find the meaning, `tsvector` finds exact names. Reciprocal rank fusion merges ranks, since the two scores are not on the same scale.
 
+## The agent
+
+```text
+SELECT count(*) FROM orders WHERE date_trunc('day', created_at) = '2026-03-01'
+
+expliquer   sequential scan, 996,544 rows read for nothing
+tester      created_at >= '2026-03-01' AND created_at < '2026-03-02'
+            54.2 ms -> 0.34 ms, same rows
+verdict     corrigee (fixed)
+```
+
+The model picks between three tools, and the code runs them:
+
+- `expliquer`: runs `EXPLAIN ANALYZE` and sums up the plan.
+- `chercher_doc`: the hybrid search above.
+- `tester`: measures the query, applies the index or the rewrite, measures again, compares the rows both ways with `EXCEPT ALL`, then rolls everything back.
+
+A fix only counts if `tester` shows the same rows and a query at least twice as fast. The model's SQL runs with a limited role, in a separate database, one command at a time.
+
 ## Run it
 
 You need Docker, Python 3.12+, a Groq API key and a Gemini API key (both clients are created at startup; only Groq is used to answer).
@@ -58,6 +79,15 @@ python corpus_v2.py           # 315 pages, with a pause between requests
 python ingestion_v2.py        # 1,907 sections, 7,797 chunks
 python rag_v2.py "How can I shrink a bloated table without blocking reads and writes?"
 ```
+
+4. For the agent, create the throwaway database (1.8 million rows), then give it a query:
+
+```bash
+python base_demo.py
+python agent.py "SELECT id, total FROM orders WHERE customer_id = 42"
+```
+
+`base_demo.py` also creates the limited role `agent` and stops other roles from connecting to the `rag` database.
 
 The first version still runs: `python ingestion.py`, then `python rag.py "..."` and `python evaluer.py`.
 
@@ -91,6 +121,21 @@ The two failures of the RAG are different: once the right page was not retrieved
 
 I tested a cross-encoder reranker (`ms-marco-MiniLM-L6-v2`) and did not keep it. It puts the right page first more often, but pushes three right pages out of the top 5, and it is about 30 times slower. Five results go to the LLM, so recall@5 is what matters here.
 
+### First run of the agent
+
+6 queries, one run: 4 slow ones, and 2 that are already fast and must be left alone.
+
+| Query | Result | Before → after | Tokens |
+|---|---|---|---|
+| `lower(email) = ...` | fixed, expression index | 50.5 → 0.02 ms | 5,227 |
+| `date_trunc('day', created_at) = ...` | fixed, rewritten as a range | 54.2 → 0.34 ms | 2,917 |
+| `customer_id = 42` | fixed, index | 19.9 → 0.03 ms | 4,221 |
+| `status = 'pending' ORDER BY id LIMIT 10` | fixed, composite index | 28.1 → 0.02 ms | 2,745 |
+| 100-row table, sequential scan | left alone | | 1,687 |
+| primary key lookup | left alone | | 1,488 |
+
+These are classic problems that the model alone often solves too. This run shows that the loop and the proof work, not that the agent beats the other approaches.
+
 ## What changed since v1
 
 | | v1 | v2 |
@@ -113,8 +158,11 @@ Smaller chunks came from a v1 experiment: for the same amount of text sent (~1,0
 - Most test questions were drafted with an AI assistant, which also graded the v1 SQL answers.
 - One answer of the LLM alone was empty: it reached the token limit while reasoning. It counts as wrong.
 
+- The agent proves its SQL, not its explanations. In 2 of the 4 fixes, it cited the documentation without having searched it.
+- "Same rows" is checked on the test data only, and row order is not compared. It can prove a rewrite wrong, not prove it right in every case.
+
 ## Next
 
-An agent that reads `EXPLAIN`, suggests a fix, and tests it (same rows, faster) before showing it.
+A benchmark of four approaches on 100 SQL queries, all judged by `tester`: LLM alone, basic RAG, RAG v2, and the agent.
 
-The notebooks (`J8` to `J13`, in French) show the work step by step. The PostgreSQL documentation is downloaded by the scripts, not included in this repository.
+The notebooks (`J8` to `J14`, in French) show the work step by step. The PostgreSQL documentation is downloaded by the scripts, not included in this repository.

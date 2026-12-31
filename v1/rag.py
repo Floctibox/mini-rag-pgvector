@@ -2,7 +2,7 @@ from llm_client import LLMClient, MODELE_GROQ
 import re
 import sys
 from base import BASE_URL
-from recherche import search
+from v1.recherche import search
 
 REFUS = "The provided documentation does not answer this question."
 SYSTEM = f"""You answer questions about PostgreSQL using only the numbered excerpts provided.

@@ -1,4 +1,4 @@
-"""Base jetable pour l'agent : python base_demo.py la crée (ou la refait à neuf).
+"""Base jetable pour l'agent : python -m v2.base_demo la crée (ou la refait à neuf).
 
 L'agent se connecte avec le rôle `agent` : pas superutilisateur, et aucun accès à la base `rag`.
 """
@@ -27,6 +27,24 @@ INSERT INTO jobs SELECT i, CASE WHEN i > 499500 THEN 'pending' ELSE 'done' END, 
 
 CREATE TABLE countries (code text PRIMARY KEY, name text NOT NULL);
 INSERT INTO countries SELECT 'C' || i, 'Country ' || i FROM generate_series(1, 100) i;
+
+CREATE TABLE customers (id integer PRIMARY KEY, name text NOT NULL, country text NOT NULL, referred_by integer);
+INSERT INTO customers
+SELECT i, 'Customer ' || i, CASE WHEN i % 5000 = 0 OR i = 50500 THEN 'IS' ELSE 'FR' END, CASE WHEN i % 3 = 0 THEN i / 3 END FROM generate_series(1, 51000) i;
+
+CREATE TABLE events (id integer PRIMARY KEY, user_id integer, kind text NOT NULL, created_at timestamp NOT NULL, payload text NOT NULL);
+INSERT INTO events
+SELECT i, CASE WHEN i % 1000 <> 0 THEN 1 + (i::bigint * 7919) % 300000 END, (ARRAY['click', 'view', 'login', 'refund'])[1 + i % 4],
+       timestamp '2026-01-01' + i * interval '40 seconds', 'payload ' || i
+FROM generate_series(1, 600000) i;
+CREATE INDEX events_user_id ON events (user_id);
+CREATE INDEX events_kind_created_at ON events (kind, created_at);
+
+CREATE TABLE products (id integer PRIMARY KEY, name text NOT NULL, category text NOT NULL, price numeric(10,2) NOT NULL);
+INSERT INTO products
+SELECT i, (ARRAY['Lamp', 'Chair', 'Table', 'Shelf'])[1 + i % 4] || ' ' || i, 'category ' || i % 50, (i % 20000) / 100.0
+FROM generate_series(1, 200000) i;
+CREATE INDEX products_name ON products (name);
 """
 
 

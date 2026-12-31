@@ -1,9 +1,9 @@
 import sys
 
 from base import conn, model
-from corpus_v2 import URL
+from v2.corpus_v2 import URL
 from llm_client import LLMClient, MODELE_GROQ
-from recherche_v2 import hybride
+from v2.recherche_v2 import hybride
 from sentence_transformers import CrossEncoder
 
 

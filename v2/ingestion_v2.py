@@ -1,7 +1,7 @@
 from pgvector import Vector
 from base import conn, model
-from corpus_v2 import blocs,pages_disponibles,telecharger
-from ingestion import decouper 
+from v2.corpus_v2 import blocs,pages_disponibles,telecharger
+from v1.ingestion import decouper 
 
 def nb_tokens(texte):
     return len(model.tokenizer(texte, add_special_tokens=False)["input_ids"])

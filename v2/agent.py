@@ -1,6 +1,6 @@
-"""Agent d'optimisation SQL : python agent.py "SELECT ..."
+"""Agent d'optimisation SQL : python -m v2.agent "SELECT ..."
 
-Il lit le plan, cherche dans la doc et teste sa correction sur la base jetable `demo` (python base_demo.py).
+Il lit le plan, cherche dans la doc et teste sa correction sur la base jetable `demo` (python -m v2.base_demo).
 """
 import json
 import sys
@@ -8,10 +8,10 @@ import sys
 import psycopg
 from groq import BadRequestError, Groq
 
-from base_demo import connexion, nettoyer, schema
+from v2.base_demo import connexion, nettoyer, schema
 from llm_client import MODELE_GROQ
-from rag_v2 import sections_completes
-from recherche_v2 import hybride
+from v2.rag_v2 import sections_completes
+from v2.recherche_v2 import hybride
 
 demo = connexion()      # rôle limité, une transaction par commande
 LECTURE = ("select", "with")
@@ -129,17 +129,19 @@ Never propose a fix you have not tested. The rewritten query must return the sam
 Use one tool at a time. When you are done, the first line of your answer is exactly FIX or NO CHANGE,
 then the SQL of the fix if there is one, then at most 3 sentences citing the documentation page used."""
 
+USAGES = []      # tokens de chaque appel réussi : sert à calculer le coût dans le benchmark
 client = Groq(max_retries=5)      # le SDK attend et réessaie tout seul après un 429
 
 def appeler_groq(messages):
     for essai in range(3):
         try:
             r = client.chat.completions.create(model=MODELE_GROQ, messages=messages, tools=DECLARATIONS,
-                                               temperature=0.2 * essai, max_completion_tokens=2048)
+                                               temperature=0.2 * essai, max_completion_tokens=4096)
             break
         except BadRequestError:       # le modèle a écrit une demande d'outil invalide : on retente
             if essai == 2:
                 raise
+    USAGES.append(r.usage)
     m = r.choices[0].message
     message = {"role": "assistant", "content": m.content or ""}
     if m.tool_calls:
@@ -157,9 +159,9 @@ def executer_outil(nom, arguments):
         return {"erreur": f"{type(e).__name__}: {e}"}
 
 
-def agent(sql, max_tours=8, appeler=appeler_groq):
+def agent(sql, max_tours=8, appeler=appeler_groq, system=SYSTEM_AGENT):
     messages = [
-        {"role": "system", "content": SYSTEM_AGENT},
+        {"role": "system", "content": system},
         {"role": "user", "content": f"Database schema:\n{schema(demo)}\n\nQuery:\n{sql}"},
     ]
     appels = []
@@ -197,7 +199,7 @@ def verdict(resultat):
 
 if __name__ == "__main__":
     if len(sys.argv) != 2:
-        sys.exit('Usage : python agent.py "SELECT ..."')
+        sys.exit('Usage : python -m v2.agent "SELECT ..."')
     r = agent(sys.argv[1])
     for a in r["appels"]:
         print("→", a["nom"], a["arguments"])

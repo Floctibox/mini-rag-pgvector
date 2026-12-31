@@ -1,6 +1,6 @@
 """Télécharge la doc PostgreSQL 17 à 19 et transforme une page HTML en blocs ordonnés.
 
-Lancer une fois : python corpus_v2.py   (reprend où il s'est arrêté si on le relance)
+Lancer une fois : python -m v2.corpus_v2   (reprend où il s'est arrêté si on le relance)
 """
 import re
 import time

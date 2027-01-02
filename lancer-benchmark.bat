@@ -5,7 +5,7 @@ if not exist .env (
   pause
   exit /b 1
 )
-docker compose up -d
+docker compose up -d --wait
 if errorlevel 1 (
   echo Docker ne repond pas : ouvre Docker Desktop, attends qu'il soit pret, puis relance.
   pause
@@ -20,5 +20,11 @@ echo Installation des paquets...
 python -m pip install --upgrade pip
 pip install -r requirements.txt
 echo Lancement du benchmark : il reprend ou il s'etait arrete...
+python -m v2.base_demo
+if errorlevel 1 (
+  echo La base demo n'a pas pu etre creee.
+  pause
+  exit /b 1
+)
 python -m v2.benchmark
 pause

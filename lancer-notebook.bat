@@ -5,7 +5,7 @@ if not exist .env (
   pause
   exit /b 1
 )
-docker compose up -d
+docker compose up -d --wait
 if errorlevel 1 (
   echo Docker ne repond pas : ouvre Docker Desktop, attends qu'il soit pret, puis relance.
   pause

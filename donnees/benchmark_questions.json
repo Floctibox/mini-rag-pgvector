@@ -1,0 +1,170 @@
+{
+  "d12": {
+    "texte": "Can I create an index on the result of a string function to speed up this query?",
+    "tokens_in": 532,
+    "tokens_out": 311,
+    "latence_s": 0.45554769999944256,
+    "cout_usd": 0.0002024
+  },
+  "d24": {
+    "texte": "Can PostgreSQL use an index for a function-based condition like left(column, 9) = constant?",
+    "tokens_in": 533,
+    "tokens_out": 323,
+    "latence_s": 0.4360079999987647,
+    "cout_usd": 0.00020689
+  },
+  "r06": {
+    "texte": "Is an index on the timestamp column being used for this query?",
+    "tokens_in": 548,
+    "tokens_out": 275,
+    "latence_s": 0.3429945999996562,
+    "cout_usd": 0.00019216
+  },
+  "d28": {
+    "texte": "Does PostgreSQL support expression indexes that can accelerate ordering by lowercased text values?",
+    "tokens_in": 530,
+    "tokens_out": 343,
+    "latence_s": 0.43091739999908896,
+    "cout_usd": 0.00021358
+  },
+  "r19": {
+    "texte": "Will the query use the unique index on the primary key to locate the row efficiently?",
+    "tokens_in": 536,
+    "tokens_out": 390,
+    "latence_s": 0.6213511000005383,
+    "cout_usd": 0.00023152
+  },
+  "d26": {
+    "texte": "Would a composite index on the join key and the filter column improve performance?",
+    "tokens_in": 545,
+    "tokens_out": 289,
+    "latence_s": 0.4117335999999341,
+    "cout_usd": 0.00019669
+  },
+  "r05": {
+    "texte": "Can PostgreSQL use an index‑only scan to count all rows in a large table?",
+    "tokens_in": 520,
+    "tokens_out": 557,
+    "latence_s": 0.7955457999996725,
+    "cout_usd": 0.00028892
+  },
+  "r13": {
+    "texte": "Can an index be created on the result of a function applied to a timestamp column to speed up this query?",
+    "tokens_in": 559,
+    "tokens_out": 341,
+    "latence_s": 0.4667794999986654,
+    "cout_usd": 0.00021779
+  },
+  "d16": {
+    "texte": "Does casting an integer column to text prevent index usage?",
+    "tokens_in": 529,
+    "tokens_out": 420,
+    "latence_s": 0.5263097999995807,
+    "cout_usd": 0.00024113
+  },
+  "c07": {
+    "texte": "Is there an index on the column used in the equality filter?",
+    "tokens_in": 531,
+    "tokens_out": 297,
+    "latence_s": 0.6587180000024091,
+    "cout_usd": 0.00019719000000000003
+  },
+  "n25": {
+    "texte": "Does the query use an index on the column referenced in the WHERE clause?",
+    "tokens_in": 530,
+    "tokens_out": 347,
+    "latence_s": 0.4487257000000682,
+    "cout_usd": 0.00021502
+  },
+  "r23": {
+    "texte": "How does PostgreSQL’s parallel query execution affect the performance of a full‑table aggregate?",
+    "tokens_in": 521,
+    "tokens_out": 430,
+    "latence_s": 0.5480375000006461,
+    "cout_usd": 0.00024337
+  },
+  "r10": {
+    "texte": "What index type is best for performing efficient range scans on a numeric primary key?",
+    "tokens_in": 531,
+    "tokens_out": 262,
+    "latence_s": 0.37732060000053025,
+    "cout_usd": 0.00018459
+  },
+  "n04": {
+    "texte": "Will the query use the btree index for the lookup?",
+    "tokens_in": 533,
+    "tokens_out": 502,
+    "latence_s": 0.6674450999998953,
+    "cout_usd": 0.00027132999999999997
+  },
+  "d07": {
+    "texte": "Which PostgreSQL index feature is most relevant for optimizing a DISTINCT ON query that orders by two columns?",
+    "tokens_in": 545,
+    "tokens_out": 325,
+    "latence_s": 0.6805669000023045,
+    "cout_usd": 0.00020965
+  },
+  "r21": {
+    "texte": "Will PostgreSQL use a B‑tree index to accelerate an equality filter on a text column?",
+    "tokens_in": 529,
+    "tokens_out": 228,
+    "latence_s": 0.5748165999975754,
+    "cout_usd": 0.00017201
+  },
+  "n19": {
+    "texte": "Will the query benefit from an index on the timestamp column?",
+    "tokens_in": 552,
+    "tokens_out": 292,
+    "latence_s": 0.5593068000016501,
+    "cout_usd": 0.00019896
+  },
+  "n12": {
+    "texte": "Which join strategy does PostgreSQL use for NOT IN subqueries, and how does it impact performance?",
+    "tokens_in": 529,
+    "tokens_out": 308,
+    "latence_s": 0.5949498999980278,
+    "cout_usd": 0.00020081
+  },
+  "n10": {
+    "texte": "Will the planner use the primary‑key index to limit rows before performing the join?",
+    "tokens_in": 540,
+    "tokens_out": 677,
+    "latence_s": 0.8865373000007821,
+    "cout_usd": 0.00033552
+  },
+  "c01": {
+    "texte": "Will a composite index on the filtering and ordering columns improve the query’s performance?",
+    "tokens_in": 536,
+    "tokens_out": 243,
+    "latence_s": 0.549033999996027,
+    "cout_usd": 0.0001786
+  },
+  "d17": {
+    "texte": "Does a B‑tree index on the column used in the WHERE clause help improve the query’s performance?",
+    "tokens_in": 546,
+    "tokens_out": 617,
+    "latence_s": 0.9302573000022676,
+    "cout_usd": 0.00031494
+  },
+  "c03": {
+    "texte": "Will a composite index on the filtering and ordering columns improve the query’s performance?",
+    "tokens_in": 540,
+    "tokens_out": 249,
+    "latence_s": 0.3519827999989502,
+    "cout_usd": 0.00018144
+  },
+  "n06": {
+    "texte": "Can an index be created on an expression to speed up a query that uses a function in its WHERE clause?",
+    "tokens_in": 533,
+    "tokens_out": 244,
+    "latence_s": 0.5411640999955125,
+    "cout_usd": 0.00017845
+  },
+  "d21": {
+    "texte": "Will adding an index on the column used in the filtering condition help the query run faster?",
+    "tokens_in": 530,
+    "tokens_out": 279,
+    "latence_s": 0.3859186000045156,
+    "cout_usd": 0.00019054
+  }
+}

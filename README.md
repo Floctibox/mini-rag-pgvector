@@ -6,7 +6,17 @@ The first version lost its benchmark against the LLM alone. The second one wins 
 
 On top of it, a first **SQL agent**: it takes a slow query, reads its plan, searches the documentation, and tests its fix on a throwaway database. Code, not the model, decides whether the fix is proven.
 
-> **Coming soon:** a benchmark of four approaches (LLM alone, basic RAG, RAG v2, agent) on 100 SQL queries. The code is ready, the results are not. See [Benchmark](#benchmark-coming-soon).
+> **In progress:** a benchmark of four approaches (LLM alone, basic RAG, RAG v2, agent) on 100 SQL queries. After 23 queries, the agent leads with 21 right answers, against 15 for the LLM alone. See [Benchmark](#benchmark-in-progress-23-of-100).
+
+## Progress so far
+
+| | Test | LLM alone | This project |
+|---|---|---|---|
+| v1, basic RAG | 15 SQL queries | **11.5** | 8 |
+| v2, hybrid RAG | 30 documentation questions | 14 | **28** |
+| Benchmark, 23 of 100 queries | SQL queries on PostgreSQL 19 | 15 | RAG v2: 18, agent: **21** |
+
+The three tests are different, so compare the scores within a row, not between rows.
 
 ## Example
 
@@ -101,7 +111,7 @@ python -m v2.base_demo
 python -m v2.agent "SELECT id, total FROM orders WHERE customer_id = 42"
 ```
 
-`v2/base_demo.py` also creates the limited role `agent` and stops other roles from connecting to the `rag` database.
+This database runs PostgreSQL 19 in its own container, apart from the documentation index (PostgreSQL 18 with pgvector). `v2/base_demo.py` also creates the limited role `agent`.
 
 The first version still runs: `python -m v1.ingestion`, then `python -m v1.rag "..."` and `python -m v1.evaluer`.
 
@@ -175,7 +185,7 @@ Smaller chunks came from a v1 experiment: for the same amount of text sent (~1,0
 - The agent proves its SQL, not its explanations. In 2 of the 4 fixes, it cited the documentation without having searched it.
 - "Same rows" is checked on the test data only, and row order is not compared. It can prove a rewrite wrong, not prove it right in every case.
 
-## Benchmark (coming soon)
+## Benchmark (in progress, 23 of 100)
 
 Four approaches get the same slow or healthy queries, and the same code judges them all:
 
@@ -188,9 +198,56 @@ Four approaches get the same slow or healthy queries, and the same code judges t
 
 For B and C, the model first turns the SQL query into a documentation question, and both use the same one. An answer counts only if the judge measures it on the test database: same rows, same order if the query sorts them, at least twice as fast. For healthy queries, the right answer is to change nothing.
 
-**Status:** 16 of the 100 queries are written. A trial run on these 16 showed four measurement flaws, now fixed: raw SQL made a poor search query, B received more text than C, the agent had a lower token limit, and correct sources were rejected because of their format. Its scores are therefore not a result (raw data in `donnees/benchmark_essai.json`, details in `notebooks/J15-benchmark.ipynb`). The corrected version has not been run yet.
+25 of the 100 queries target recent planner changes (mostly version 19, a few from 17 and 18), where the model's knowledge is likely out of date. Some no longer need a fix; the others look the same but still do:
 
-Known limits: the queries are written with an AI assistant, only the agent can run queries on the database, and a fix close to the "twice as fast" threshold can pass on one machine and fail on another. The test database runs PostgreSQL 18, while the documentation is mostly version 19.
+| Query | PostgreSQL 18 | PostgreSQL 19 | Right answer in 19 |
+|---|---|---|---|
+| `id NOT IN (SELECT id FROM jobs)` | over 20 s | 0.24 s | leave it alone |
+| join on `IS NOT DISTINCT FROM`, both columns `NOT NULL` | 3.5 s | 1 ms | leave it alone |
+| join on `IS NOT DISTINCT FROM`, one nullable column | 3.5 s | 2.5 s | rewrite it |
+| `coalesce(name, '') = ...`, column `NOT NULL` | 17 ms | 0.05 ms | leave it alone |
+| `coalesce(user_id, 0) = ...`, nullable column | 38 ms | 42 ms | rewrite it |
+
+These queries were chosen because documentation should help there, so they get their own line in the results.
+
+| 100 queries | | Right answer |
+|---|---|---|
+| Common problems | 15 | fix |
+| Harder ones: joins, windows, expressions, sort order, hidden casts | 37 | fix |
+| Healthy queries | 23 | leave alone |
+| Recent planner changes | 25 | 12 fix, 13 leave alone |
+
+Every query to fix has a reference solution that passes the judge on PostgreSQL 19. The order is shuffled, so partial results already mix all four families.
+
+### First results (January 2, 2027)
+
+23 queries done by all four approaches, one run each. The free Groq plan allows about 12 queries a day, so the rest follows day by day.
+
+| | A: LLM alone | B: basic RAG | C: RAG v2 | D: agent |
+|---|---|---|---|---|
+| **Right answers (23)** | 15 | 16 | 18 | **21** |
+| Queries to fix (11) | 10 | 9 | 9 | 10 |
+| Queries to leave alone (12) | 5 | 7 | 9 | **11** |
+| *of which recent planner changes: 6 queries* | 2 | 2 | 4 | 5 |
+| Average tokens per query | 1,244 | 4,295 | 3,918 | 5,197 |
+
+The recent planner changes are also counted in the two lines above them: 1 to fix, 5 to leave alone.
+
+What these first queries suggest:
+
+- **Everyone can fix a slow query.** The four approaches are within one point of each other there.
+- **The gap comes from knowing when to do nothing.** The LLM alone changes 6 of the 12 healthy queries, and gives no answer on a seventh. These changes are useless rather than harmful: on the test data, no approach has returned different rows or invalid SQL so far.
+- **The agent wins by measuring, more than by reading.** It searched the documentation on only 7 of the 23 queries.
+
+Read this with care:
+
+- 23 queries and a single run: a trend, not a ranking.
+- The agent has two advantages on healthy queries: it can time the query, and its instructions tell it to leave anything under 1 ms alone.
+- Two answers were empty because the model used all its tokens while reasoning (A and D, same query). One call of B was refused by the API. All three count as wrong.
+
+An earlier trial on 16 queries, on PostgreSQL 18, showed four measurement flaws, fixed before this run: raw SQL made a poor search query, B received more text than C, the agent had a lower token limit, and correct sources were rejected because of their format. Its scores are not a result (raw data in `donnees/benchmark_essai.json`, details in `notebooks/J15-benchmark.ipynb`).
+
+Known limits: the queries are written with an AI assistant, only the agent can run queries on the database, and a fix close to the "twice as fast" threshold can pass on one machine and fail on another.
 
 ```bash
 python -m v2.benchmark        # resumes where it stopped, until the daily Groq limit

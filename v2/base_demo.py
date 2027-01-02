@@ -1,6 +1,7 @@
 """Base jetable pour l'agent : python -m v2.base_demo la crée (ou la refait à neuf).
 
-L'agent se connecte avec le rôle `agent` : pas superutilisateur, et aucun accès à la base `rag`.
+Elle tourne en PostgreSQL 19, dans son propre conteneur (service `demo`), séparé de la base `rag`.
+L'agent se connecte avec le rôle `agent`, qui n'est pas superutilisateur.
 """
 import os
 
@@ -9,7 +10,7 @@ from dotenv import load_dotenv
 from psycopg import sql
 
 load_dotenv()
-HOTE = {"host": "127.0.0.1", "port": int(os.environ.get("PG_PORT", 5433))}
+HOTE = {"host": "127.0.0.1", "port": int(os.environ.get("DEMO_PORT", 5434))}
 
 TABLES = """
 CREATE TABLE users (id integer PRIMARY KEY, email text NOT NULL, name text NOT NULL);
@@ -71,7 +72,8 @@ def schema(demo):
     """Tables, colonnes et index de la base, en texte pour le prompt."""
     lignes = []
     for table, colonnes, n in demo.execute(
-        """SELECT c.relname, string_agg(a.attname || ' ' || format_type(a.atttypid, a.atttypmod), ', ' ORDER BY a.attnum),
+        """SELECT c.relname, string_agg(a.attname || ' ' || format_type(a.atttypid, a.atttypmod)
+                                       || CASE WHEN a.attnotnull THEN ' NOT NULL' ELSE '' END, ', ' ORDER BY a.attnum),
                   c.reltuples::bigint
            FROM pg_class c JOIN pg_attribute a ON a.attrelid = c.oid AND a.attnum > 0 AND NOT a.attisdropped
            WHERE c.relnamespace = 'public'::regnamespace AND c.relkind = 'r'
@@ -83,11 +85,10 @@ def schema(demo):
 
 def creer():
     mdp = os.environ["POSTGRES_PASSWORD"]
-    with psycopg.connect(**HOTE, dbname="rag", user="rag", password=mdp, autocommit=True) as admin:
+    with psycopg.connect(**HOTE, dbname="postgres", user="postgres", password=mdp, autocommit=True) as admin:
         if not admin.execute("SELECT 1 FROM pg_roles WHERE rolname = 'agent'").fetchone():
             admin.execute("CREATE ROLE agent LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE")
         admin.execute(sql.SQL("ALTER ROLE agent PASSWORD {}").format(sql.Literal(mdp)))
-        admin.execute("REVOKE CONNECT ON DATABASE rag FROM PUBLIC")     # `rag` garde son accès : il en est propriétaire
         admin.execute("DROP DATABASE IF EXISTS demo WITH (FORCE)")
         admin.execute("CREATE DATABASE demo OWNER agent")
     with connexion() as demo:

@@ -1,0 +1,2663 @@
+[
+  {
+    "id": "d12",
+    "archi": "A",
+    "reponse": "{\"decision\":\"FIX\",\"index\":\"CREATE INDEX users_name_right4_idx ON public.users USING btree (right(name,4));\",\"sql_reecrit\":null,\"source\":\"index-expressions\"}",
+    "correction": {
+      "decision": "FIX",
+      "index": "CREATE INDEX users_name_right4_idx ON public.users USING btree (right(name,4));",
+      "sql_reecrit": null,
+      "source": "index-expressions"
+    },
+    "docs": [],
+    "source_recue": false,
+    "requetes": 1,
+    "tokens_in": 691,
+    "tokens_out": 284,
+    "latence_s": 0.7179340000002412,
+    "cout_usd": 0.00021971000000000002,
+    "verdict": "corrigee"
+  },
+  {
+    "id": "d12",
+    "archi": "B",
+    "reponse": "{\"decision\":\"FIX\",\"index\":\"CREATE INDEX users_name_right4_idx ON public.users ((right(name, 4)));\",\"sql_reecrit\":null,\"source\":\"indexes-expressional\"}",
+    "correction": {
+      "decision": "FIX",
+      "index": "CREATE INDEX users_name_right4_idx ON public.users ((right(name, 4)));",
+      "sql_reecrit": null,
+      "source": "indexes-expressional"
+    },
+    "docs": [
+      "textsearch-tables",
+      "indexes-expressional",
+      "textsearch-tables",
+      "indexes-types",
+      "indexes-expressional",
+      "textsearch-tables",
+      "indexes-expressional",
+      "pgtrgm",
+      "indexes-expressional",
+      "sql-createindex",
+      "textsearch-tables",
+      "sql-alteropfamily",
+      "sql-dropindex",
+      "textsearch-controls",
+      "indexes-multicolumn",
+      "pgtrgm",
+      "pgtrgm",
+      "pgtrgm",
+      "pgtrgm",
+      "textsearch-indexes"
+    ],
+    "source_recue": true,
+    "requetes": 2,
+    "tokens_in": 3383,
+    "tokens_out": 597,
+    "latence_s": 1.12685380000039,
+    "cout_usd": 0.0007900299999999999,
+    "verdict": "corrigee"
+  },
+  {
+    "id": "d12",
+    "archi": "C",
+    "reponse": "{\"decision\":\"FIX\",\"index\":\"CREATE INDEX users_name_right4_idx ON public.users (right(name, 4));\",\"sql_reecrit\":null,\"source\":\"indexes-expressional\"}",
+    "correction": {
+      "decision": "FIX",
+      "index": "CREATE INDEX users_name_right4_idx ON public.users (right(name, 4));",
+      "sql_reecrit": null,
+      "source": "indexes-expressional"
+    },
+    "docs": [
+      "indexes-expressional",
+      "indexes-types",
+      "textsearch-tables"
+    ],
+    "source_recue": true,
+    "requetes": 2,
+    "tokens_in": 2696,
+    "tokens_out": 555,
+    "latence_s": 1.1450437000003149,
+    "cout_usd": 0.0006581200000000001,
+    "verdict": "corrigee"
+  },
+  {
+    "id": "d12",
+    "archi": "D",
+    "reponse": "{\"decision\":\"FIX\",\"index\":\"CREATE INDEX idx_users_name_suffix ON public.users (right(name, 4));\",\"sql_reecrit\":null,\"source\":\"indexes-expressional, 11.7. Indexes on Expressions\"}",
+    "correction": {
+      "decision": "FIX",
+      "index": "CREATE INDEX idx_users_name_suffix ON public.users (right(name, 4));",
+      "sql_reecrit": null,
+      "source": "indexes-expressional, 11.7. Indexes on Expressions"
+    },
+    "docs": [
+      "indexes-expressional",
+      "sql-createindex",
+      "sql-createindex"
+    ],
+    "source_recue": true,
+    "requetes": 4,
+    "tokens_in": 5129,
+    "tokens_out": 556,
+    "latence_s": 1.7252208999998402,
+    "cout_usd": 0.00107209,
+    "appels": [
+      {
+        "nom": "expliquer",
+        "arguments": "{\"sql\":\"SELECT id, name FROM users WHERE right(name, 4) = '9999';\"}"
+      },
+      {
+        "nom": "tester",
+        "arguments": "{\"index\":\"CREATE INDEX idx_users_name_suffix ON public.users (right(name, 4));\",\"sql\":\"SELECT id, name FROM users WHERE right(name, 4) = '9999';\"}"
+      },
+      {
+        "nom": "chercher_doc",
+        "arguments": "{\"question\":\"How do I index an expression like right(name, 4)?\"}"
+      }
+    ],
+    "verdict": "corrigee"
+  },
+  {
+    "id": "d24",
+    "archi": "A",
+    "reponse": "{\"decision\":\"FIX\",\"index\":null,\"sql_reecrit\":\"SELECT id, name FROM products WHERE name LIKE 'Chair 123%';\",\"source\":null}",
+    "correction": {
+      "decision": "FIX",
+      "index": null,
+      "sql_reecrit": "SELECT id, name FROM products WHERE name LIKE 'Chair 123%';",
+      "source": null
+    },
+    "docs": [],
+    "source_recue": null,
+    "requetes": 1,
+    "tokens_in": 692,
+    "tokens_out": 382,
+    "latence_s": 0.5939515999998548,
+    "cout_usd": 0.00025516,
+    "verdict": "corrigee"
+  },
+  {
+    "id": "d24",
+    "archi": "B",
+    "reponse": "{\"decision\":\"FIX\",\"index\":null,\"sql_reecrit\":\"SELECT id, name FROM products WHERE name LIKE 'Chair 123%';\",\"source\":\"indexes-index-only-scans\"}",
+    "correction": {
+      "decision": "FIX",
+      "index": null,
+      "sql_reecrit": "SELECT id, name FROM products WHERE name LIKE 'Chair 123%';",
+      "source": "indexes-index-only-scans"
+    },
+    "docs": [
+      "indexes-partial",
+      "indexes-index-only-scans",
+      "indexes-partial",
+      "sql-createindex",
+      "pgtrgm",
+      "indexes-index-only-scans",
+      "indexes-expressional",
+      "indexes-index-only-scans",
+      "indexes-partial",
+      "pgtrgm",
+      "indexes-expressional",
+      "indexes-index-only-scans",
+      "indexes-multicolumn",
+      "indexes-bitmap-scans",
+      "indexes-expressional",
+      "indexes-partial",
+      "pgtrgm",
+      "sql-alterfunction",
+      "indexes-intro",
+      "ddl-constraints"
+    ],
+    "source_recue": true,
+    "requetes": 2,
+    "tokens_in": 3545,
+    "tokens_out": 1559,
+    "latence_s": 1.9434336999984225,
+    "cout_usd": 0.00116389,
+    "verdict": "corrigee"
+  },
+  {
+    "id": "d24",
+    "archi": "C",
+    "reponse": "{\"decision\":\"FIX\",\"index\":null,\"sql_reecrit\":\"SELECT id, name FROM products WHERE name LIKE 'Chair 123%';\",\"source\":null}",
+    "correction": {
+      "decision": "FIX",
+      "index": null,
+      "sql_reecrit": "SELECT id, name FROM products WHERE name LIKE 'Chair 123%';",
+      "source": null
+    },
+    "docs": [
+      "indexes-partial"
+    ],
+    "source_recue": null,
+    "requetes": 2,
+    "tokens_in": 3110,
+    "tokens_out": 847,
+    "latence_s": 1.2170091999978467,
+    "cout_usd": 0.00083362,
+    "verdict": "corrigee"
+  },
+  {
+    "id": "d24",
+    "archi": "D",
+    "reponse": "{\"decision\":\"FIX\",\"index\":\"CREATE INDEX idx_products_name_prefix ON public.products (left(name,9));\",\"sql_reecrit\":null,\"source\":\"indexes-expressional\"}",
+    "correction": {
+      "decision": "FIX",
+      "index": "CREATE INDEX idx_products_name_prefix ON public.products (left(name,9));",
+      "sql_reecrit": null,
+      "source": "indexes-expressional"
+    },
+    "docs": [
+      "indexes-expressional",
+      "sql-createindex",
+      "pgtrgm"
+    ],
+    "source_recue": true,
+    "requetes": 4,
+    "tokens_in": 5129,
+    "tokens_out": 470,
+    "latence_s": 1.7174059999997553,
+    "cout_usd": 0.00104113,
+    "appels": [
+      {
+        "nom": "expliquer",
+        "arguments": "{\"sql\":\"SELECT id, name FROM products WHERE left(name, 9) = 'Chair 123';\"}"
+      },
+      {
+        "nom": "tester",
+        "arguments": "{\"index\":\"CREATE INDEX idx_products_name_prefix ON public.products (left(name,9));\",\"sql\":\"SELECT id, name FROM products WHERE left(name, 9) = 'Chair 123';\"}"
+      },
+      {
+        "nom": "chercher_doc",
+        "arguments": "{\"question\":\"How do I index an expression like left(name,9)?\"}"
+      }
+    ],
+    "verdict": "corrigee"
+  },
+  {
+    "id": "r06",
+    "archi": "A",
+    "reponse": "{\"decision\":\"FIX\",\"index\":\"CREATE INDEX events_created_at_id_payload ON public.events (created_at, id, payload);\",\"sql_reecrit\":null,\"source\":null}",
+    "correction": {
+      "decision": "FIX",
+      "index": "CREATE INDEX events_created_at_id_payload ON public.events (created_at, id, payload);",
+      "sql_reecrit": null,
+      "source": null
+    },
+    "docs": [],
+    "source_recue": null,
+    "requetes": 1,
+    "tokens_in": 707,
+    "tokens_out": 652,
+    "latence_s": 1.0661017000002175,
+    "cout_usd": 0.00035491,
+    "verdict": "gain insuffisant"
+  },
+  {
+    "id": "r06",
+    "archi": "B",
+    "reponse": "{\"decision\":\"NO CHANGE\",\"index\":null,\"sql_reecrit\":null,\"source\":null}",
+    "correction": {
+      "decision": "NO CHANGE",
+      "index": null,
+      "sql_reecrit": null,
+      "source": null
+    },
+    "docs": [
+      "monitoring-stats",
+      "monitoring-stats",
+      "monitoring-stats",
+      "indexes-intro",
+      "monitoring-stats",
+      "indexes-intro",
+      "runtime-config-statistics",
+      "sql-createindex",
+      "indexes-examine",
+      "indexes-bitmap-scans",
+      "indexes-intro",
+      "indexes-partial",
+      "ddl-partitioning",
+      "sql-createindex",
+      "indexes-types",
+      "sql-explain",
+      "sql-altertable",
+      "sql-createindex",
+      "indexes-ordering",
+      "using-explain"
+    ],
+    "source_recue": null,
+    "requetes": 2,
+    "tokens_in": 3089,
+    "tokens_out": 783,
+    "latence_s": 1.2548098999996,
+    "cout_usd": 0.00080701,
+    "verdict": "rien"
+  },
+  {
+    "id": "r06",
+    "archi": "C",
+    "reponse": "{\"decision\":\"NO CHANGE\",\"index\":null,\"sql_reecrit\":null,\"source\":null}",
+    "correction": {
+      "decision": "NO CHANGE",
+      "index": null,
+      "sql_reecrit": null,
+      "source": null
+    },
+    "docs": [
+      "monitoring-stats",
+      "indexes-bitmap-scans",
+      "monitoring-stats",
+      "indexes-partial",
+      "monitoring-stats"
+    ],
+    "source_recue": null,
+    "requetes": 2,
+    "tokens_in": 2996,
+    "tokens_out": 532,
+    "latence_s": 0.7895072000010259,
+    "cout_usd": 0.00070084,
+    "verdict": "rien"
+  },
+  {
+    "id": "r06",
+    "archi": "D",
+    "reponse": "{\"decision\":\"NO CHANGE\",\"index\":null,\"sql_reecrit\":null,\"source\":null}",
+    "correction": {
+      "decision": "NO CHANGE",
+      "index": null,
+      "sql_reecrit": null,
+      "source": null
+    },
+    "docs": [],
+    "source_recue": null,
+    "requetes": 2,
+    "tokens_in": 2152,
+    "tokens_out": 117,
+    "latence_s": 0.3907075999995868,
+    "cout_usd": 0.00040796,
+    "appels": [
+      {
+        "nom": "expliquer",
+        "arguments": "{\"sql\":\"SELECT id, payload FROM events WHERE created_at \\u003e= '2026-03-01' AND created_at \\u003c '2026-03-01 00:30';\"}"
+      }
+    ],
+    "verdict": "rien"
+  },
+  {
+    "id": "d28",
+    "archi": "A",
+    "reponse": "{\"decision\":\"FIX\",\"index\":\"CREATE INDEX users_lower_email_id ON public.users USING btree (lower(email), id);\",\"sql_reecrit\":null,\"source\":null}",
+    "correction": {
+      "decision": "FIX",
+      "index": "CREATE INDEX users_lower_email_id ON public.users USING btree (lower(email), id);",
+      "sql_reecrit": null,
+      "source": null
+    },
+    "docs": [],
+    "source_recue": null,
+    "requetes": 1,
+    "tokens_in": 689,
+    "tokens_out": 311,
+    "latence_s": 0.6254038999995828,
+    "cout_usd": 0.00022909,
+    "verdict": "corrigee"
+  },
+  {
+    "id": "d28",
+    "archi": "B",
+    "reponse": "{\"decision\":\"FIX\",\"index\":\"CREATE INDEX users_lower_email_id_idx ON public.users ((lower(email)), id);\",\"sql_reecrit\":null,\"source\":\"indexes-expressional\"}",
+    "correction": {
+      "decision": "FIX",
+      "index": "CREATE INDEX users_lower_email_id_idx ON public.users ((lower(email)), id);",
+      "sql_reecrit": null,
+      "source": "indexes-expressional"
+    },
+    "docs": [
+      "indexes-expressional",
+      "pgtrgm",
+      "pgtrgm",
+      "sql-createindex",
+      "indexes-expressional",
+      "indexes-collations",
+      "pgtrgm",
+      "pgtrgm",
+      "sql-select",
+      "pgtrgm",
+      "indexes-ordering",
+      "textsearch-tables",
+      "indexes-types",
+      "indexes-expressional",
+      "indexes-expressional",
+      "pgtrgm",
+      "textsearch-tables",
+      "indexes-ordering",
+      "indexes-partial",
+      "pgtrgm"
+    ],
+    "source_recue": true,
+    "requetes": 2,
+    "tokens_in": 3358,
+    "tokens_out": 538,
+    "latence_s": 1.0857054999978573,
+    "cout_usd": 0.0007645400000000001,
+    "verdict": "corrigee"
+  },
+  {
+    "id": "d28",
+    "archi": "C",
+    "reponse": "{\"decision\":\"FIX\",\"index\":\"CREATE INDEX users_lower_email_id_idx ON public.users (lower(email), id);\",\"sql_reecrit\":null,\"source\":\"indexes-ordering\"}",
+    "correction": {
+      "decision": "FIX",
+      "index": "CREATE INDEX users_lower_email_id_idx ON public.users (lower(email), id);",
+      "sql_reecrit": null,
+      "source": "indexes-ordering"
+    },
+    "docs": [
+      "pgtrgm",
+      "indexes-ordering"
+    ],
+    "source_recue": true,
+    "requetes": 2,
+    "tokens_in": 2837,
+    "tokens_out": 535,
+    "latence_s": 1.0805875999994896,
+    "cout_usd": 0.00067489,
+    "verdict": "corrigee"
+  },
+  {
+    "id": "d28",
+    "archi": "D",
+    "reponse": "{\"decision\":\"FIX\",\"index\":\"CREATE INDEX users_lower_email_id_idx ON users (lower(email), id);\",\"sql_reecrit\":null,\"source\":null}",
+    "correction": {
+      "decision": "FIX",
+      "index": "CREATE INDEX users_lower_email_id_idx ON users (lower(email), id);",
+      "sql_reecrit": null,
+      "source": null
+    },
+    "docs": [],
+    "source_recue": null,
+    "requetes": 3,
+    "tokens_in": 3277,
+    "tokens_out": 710,
+    "latence_s": 2.678531400000793,
+    "cout_usd": 0.00081269,
+    "appels": [
+      {
+        "nom": "expliquer",
+        "arguments": "{\"sql\":\"SELECT id, email FROM users ORDER BY lower(email), id LIMIT 10;\"}"
+      },
+      {
+        "nom": "tester",
+        "arguments": "{\"index\":\"CREATE INDEX users_lower_email_id_idx ON users (lower(email), id);\",\"sql\":\"SELECT id, email FROM users ORDER BY lower(email), id LIMIT 10;\"}"
+      }
+    ],
+    "verdict": "corrigee"
+  },
+  {
+    "id": "r19",
+    "archi": "A",
+    "reponse": "{\"decision\":\"FIX\",\"index\":null,\"sql_reecrit\":\"SELECT id, total FROM orders WHERE id = 4242;\",\"source\":null}",
+    "correction": {
+      "decision": "FIX",
+      "index": null,
+      "sql_reecrit": "SELECT id, total FROM orders WHERE id = 4242;",
+      "source": null
+    },
+    "docs": [],
+    "source_recue": null,
+    "requetes": 1,
+    "tokens_in": 695,
+    "tokens_out": 231,
+    "latence_s": 0.3813367000002472,
+    "cout_usd": 0.00020131,
+    "verdict": "gain insuffisant"
+  },
+  {
+    "id": "r19",
+    "archi": "B",
+    "reponse": "{\"decision\":\"NO CHANGE\",\"index\":null,\"sql_reecrit\":null,\"source\":null}",
+    "correction": {
+      "decision": "NO CHANGE",
+      "index": null,
+      "sql_reecrit": null,
+      "source": null
+    },
+    "docs": [
+      "indexes-unique",
+      "indexes-intro",
+      "indexes-expressional",
+      "sql-createindex",
+      "indexes-index-only-scans",
+      "sql-createtable",
+      "indexes-partial",
+      "sql-createtable",
+      "ddl-constraints",
+      "indexes-ordering",
+      "sql-altertable",
+      "indexes-unique",
+      "indexes-index-only-scans",
+      "indexes-intro",
+      "using-explain",
+      "using-explain",
+      "sql-createindex",
+      "indexes-bitmap-scans",
+      "ddl-constraints",
+      "sql-altertable"
+    ],
+    "source_recue": null,
+    "requetes": 2,
+    "tokens_in": 3316,
+    "tokens_out": 701,
+    "latence_s": 1.2611782000003586,
+    "cout_usd": 0.0008160800000000001,
+    "verdict": "rien"
+  },
+  {
+    "id": "r19",
+    "archi": "C",
+    "reponse": "{\"decision\":\"FIX\",\"index\":null,\"sql_reecrit\":\"SELECT id, total FROM orders WHERE id = 4242;\",\"source\":null}",
+    "correction": {
+      "decision": "FIX",
+      "index": null,
+      "sql_reecrit": "SELECT id, total FROM orders WHERE id = 4242;",
+      "source": null
+    },
+    "docs": [
+      "indexes-intro",
+      "indexes-partial",
+      "indexes-expressional",
+      "indexes-unique"
+    ],
+    "source_recue": null,
+    "requetes": 2,
+    "tokens_in": 2809,
+    "tokens_out": 689,
+    "latence_s": 1.1830711000002339,
+    "cout_usd": 0.00072557,
+    "verdict": "gain insuffisant"
+  },
+  {
+    "id": "r19",
+    "archi": "D",
+    "reponse": "{\"decision\":\"NO CHANGE\",\"index\":null,\"sql_reecrit\":null,\"source\":null}",
+    "correction": {
+      "decision": "NO CHANGE",
+      "index": null,
+      "sql_reecrit": null,
+      "source": null
+    },
+    "docs": [
+      "when-can-parallel-query-be-used",
+      "performance-tips"
+    ],
+    "source_recue": null,
+    "requetes": 3,
+    "tokens_in": 4771,
+    "tokens_out": 539,
+    "latence_s": 0.9476133000007394,
+    "cout_usd": 0.00100511,
+    "appels": [
+      {
+        "nom": "chercher_doc",
+        "arguments": "{\"question\":\"What is a CTE and how does it affect query performance?\"}"
+      },
+      {
+        "nom": "expliquer",
+        "arguments": "{\"sql\":\"WITH t AS (SELECT * FROM orders) SELECT id, total FROM t WHERE id = 4242;\"}"
+      }
+    ],
+    "verdict": "rien"
+  },
+  {
+    "id": "d26",
+    "archi": "A",
+    "reponse": "{\"decision\":\"FIX\",\"index\":\"CREATE INDEX orders_customer_id ON public.orders (customer_id);\",\"sql_reecrit\":null,\"source\":null}",
+    "correction": {
+      "decision": "FIX",
+      "index": "CREATE INDEX orders_customer_id ON public.orders (customer_id);",
+      "sql_reecrit": null,
+      "source": null
+    },
+    "docs": [],
+    "source_recue": null,
+    "requetes": 1,
+    "tokens_in": 704,
+    "tokens_out": 294,
+    "latence_s": 0.5993367999999464,
+    "cout_usd": 0.00022552,
+    "verdict": "corrigee"
+  },
+  {
+    "id": "d26",
+    "archi": "B",
+    "reponse": "{\"decision\":\"FIX\",\"index\":\"CREATE INDEX orders_customer_id_idx ON public.orders (customer_id);\",\"sql_reecrit\":null,\"source\":\"indexes-intro\"}",
+    "correction": {
+      "decision": "FIX",
+      "index": "CREATE INDEX orders_customer_id_idx ON public.orders (customer_id);",
+      "sql_reecrit": null,
+      "source": "indexes-intro"
+    },
+    "docs": [
+      "indexes-intro",
+      "indexes-examine",
+      "sql-createindex",
+      "queries-with",
+      "indexes-index-only-scans",
+      "indexes-index-only-scans",
+      "sql-createindex",
+      "indexes-partial",
+      "textsearch-tables",
+      "indexes-partial",
+      "release-19",
+      "indexes-bitmap-scans",
+      "using-explain",
+      "indexes-bitmap-scans",
+      "sql-update",
+      "indexes-bitmap-scans",
+      "ddl-constraints",
+      "release-18",
+      "sql-createindex",
+      "release-18"
+    ],
+    "source_recue": true,
+    "requetes": 2,
+    "tokens_in": 3464,
+    "tokens_out": 1223,
+    "latence_s": 1.8029530000003433,
+    "cout_usd": 0.00102916,
+    "verdict": "corrigee"
+  },
+  {
+    "id": "d26",
+    "archi": "C",
+    "reponse": "{\"decision\":\"FIX\",\"index\":\"CREATE INDEX orders_customer_id_idx ON public.orders USING btree (customer_id);\",\"sql_reecrit\":null,\"source\":null}",
+    "correction": {
+      "decision": "FIX",
+      "index": "CREATE INDEX orders_customer_id_idx ON public.orders USING btree (customer_id);",
+      "sql_reecrit": null,
+      "source": null
+    },
+    "docs": [
+      "sql-createindex",
+      "indexes-index-only-scans",
+      "indexes-intro",
+      "indexes-bitmap-scans"
+    ],
+    "source_recue": null,
+    "requetes": 2,
+    "tokens_in": 2695,
+    "tokens_out": 2342,
+    "latence_s": 2.7563619000011386,
+    "cout_usd": 0.00130127,
+    "verdict": "corrigee"
+  },
+  {
+    "id": "d26",
+    "archi": "D",
+    "reponse": "{\"decision\":\"FIX\",\"index\":\"CREATE INDEX orders_customer_id_idx ON public.orders (customer_id);\",\"sql_reecrit\":null,\"source\":\"indexes-intro\"}",
+    "correction": {
+      "decision": "FIX",
+      "index": "CREATE INDEX orders_customer_id_idx ON public.orders (customer_id);",
+      "sql_reecrit": null,
+      "source": "indexes-intro"
+    },
+    "docs": [
+      "indexes-intro",
+      "indexes-intro",
+      "pgplanadvice"
+    ],
+    "source_recue": true,
+    "requetes": 5,
+    "tokens_in": 6519,
+    "tokens_out": 1159,
+    "latence_s": 3.151069400000779,
+    "cout_usd": 0.00152547,
+    "appels": [
+      {
+        "nom": "expliquer",
+        "arguments": "{\"sql\":\"SELECT c.name, o.id, o.total FROM customers c JOIN orders o ON o.customer_id = c.id WHERE c.referred_by = 42;\"}"
+      },
+      {
+        "nom": "tester",
+        "arguments": "{\"index\":\"CREATE INDEX customers_referred_by_idx ON public.customers (referred_by);\",\"sql\":\"SELECT c.name, o.id, o.total FROM customers c JOIN orders o ON o.customer_id = c.id WHERE c.referred_by = 42;\"}"
+      },
+      {
+        "nom": "tester",
+        "arguments": "{\"index\":\"CREATE INDEX orders_customer_id_idx ON public.orders (customer_id);\",\"sql\":\"SELECT c.name, o.id, o.total FROM customers c JOIN orders o ON o.customer_id = c.id WHERE c.referred_by = 42;\"}"
+      },
+      {
+        "nom": "chercher_doc",
+        "arguments": "{\"question\":\"Which index is needed for a join on orders.customer_id?\"}"
+      }
+    ],
+    "verdict": "corrigee"
+  },
+  {
+    "id": "r05",
+    "archi": "A",
+    "reponse": "",
+    "correction": null,
+    "docs": [],
+    "source_recue": null,
+    "requetes": 1,
+    "tokens_in": 679,
+    "tokens_out": 4096,
+    "latence_s": 4.322147200000472,
+    "cout_usd": 0.00158999,
+    "verdict": "illisible"
+  },
+  {
+    "id": "r05",
+    "archi": "B",
+    "reponse": "{\"decision\":\"NO CHANGE\",\"index\":null,\"sql_reecrit\":null,\"source\":null}",
+    "correction": {
+      "decision": "NO CHANGE",
+      "index": null,
+      "sql_reecrit": null,
+      "source": null
+    },
+    "docs": [
+      "indexes-index-only-scans",
+      "indexes-index-only-scans",
+      "indexes-index-only-scans",
+      "indexes-index-only-scans",
+      "indexes-index-only-scans",
+      "indexes-index-only-scans",
+      "indexes-index-only-scans",
+      "indexes-index-only-scans",
+      "indexes-index-only-scans",
+      "indexes-index-only-scans",
+      "routine-vacuuming",
+      "indexes-index-only-scans",
+      "indexes-index-only-scans",
+      "indexes-index-only-scans",
+      "monitoring-stats",
+      "monitoring-stats",
+      "monitoring-stats",
+      "monitoring-stats",
+      "sql-repack",
+      "monitoring-stats"
+    ],
+    "source_recue": null,
+    "requetes": 2,
+    "tokens_in": 3520,
+    "tokens_out": 1710,
+    "latence_s": 2.333015800000794,
+    "cout_usd": 0.001214,
+    "verdict": "rien"
+  },
+  {
+    "id": "r05",
+    "archi": "C",
+    "reponse": "{\"decision\":\"NO CHANGE\",\"index\":null,\"sql_reecrit\":null,\"source\":null}",
+    "correction": {
+      "decision": "NO CHANGE",
+      "index": null,
+      "sql_reecrit": null,
+      "source": null
+    },
+    "docs": [
+      "indexes-index-only-scans",
+      "indexes-index-only-scans",
+      "monitoring-stats",
+      "indexes-index-only-scans",
+      "routine-vacuuming"
+    ],
+    "source_recue": null,
+    "requetes": 2,
+    "tokens_in": 2494,
+    "tokens_out": 1875,
+    "latence_s": 2.522379699999874,
+    "cout_usd": 0.00109898,
+    "verdict": "rien"
+  },
+  {
+    "id": "r05",
+    "archi": "D",
+    "reponse": "",
+    "correction": null,
+    "docs": [
+      "planner-stats",
+      "sql-select",
+      "monitoring-stats",
+      "indexes-index-only-scans",
+      "indexes-index-only-scans",
+      "sql-createindex",
+      "indexes-index-only-scans",
+      "monitoring-stats",
+      "indexes-index-only-scans"
+    ],
+    "source_recue": null,
+    "requetes": 6,
+    "tokens_in": 9533,
+    "tokens_out": 8924,
+    "latence_s": 44.24832240000069,
+    "cout_usd": 0.00483325,
+    "appels": [
+      {
+        "nom": "expliquer",
+        "arguments": "{\"sql\":\"SELECT count(*) FROM orders;\"}"
+      },
+      {
+        "nom": "chercher_doc",
+        "arguments": "{\"question\":\"How does PostgreSQL optimize SELECT count(*) FROM table without WHERE clause?\"}"
+      },
+      {
+        "nom": "chercher_doc",
+        "arguments": "{\"question\":\"index-only scan count(*) without where clause\"}"
+      },
+      {
+        "nom": "tester",
+        "arguments": "{\"index\":\"CREATE INDEX orders_id_idx ON orders(id) INCLUDE (id);\",\"sql\":\"SELECT count(*) FROM orders;\"}"
+      },
+      {
+        "nom": "chercher_doc",
+        "arguments": "{\"question\":\"index-only scan count(*)\"}"
+      }
+    ],
+    "verdict": "illisible"
+  },
+  {
+    "id": "r13",
+    "archi": "A",
+    "reponse": "{\"decision\":\"FIX\",\"index\":null,\"sql_reecrit\":\"SELECT count(*) FROM orders\\nWHERE (created_at >= '2026-05-01 00:30' AND created_at < '2026-05-01 00:31')\\n   OR (created_at >= '2026-05-01 01:30' AND created_at < '2026-05-01 01:31');\",\"source\":null}",
+    "correction": {
+      "decision": "FIX",
+      "index": null,
+      "sql_reecrit": "SELECT count(*) FROM orders\nWHERE (created_at >= '2026-05-01 00:30' AND created_at < '2026-05-01 00:31')\n   OR (created_at >= '2026-05-01 01:30' AND created_at < '2026-05-01 01:31');",
+      "source": null
+    },
+    "docs": [],
+    "source_recue": null,
+    "requetes": 1,
+    "tokens_in": 718,
+    "tokens_out": 765,
+    "latence_s": 0.8887080999993486,
+    "cout_usd": 0.00039746,
+    "verdict": "gain insuffisant"
+  },
+  {
+    "id": "r13",
+    "archi": "B",
+    "reponse": "{\"decision\":\"FIX\",\"index\":\"CREATE INDEX orders_created_at_minute_idx ON orders (created_at, (extract(minute from created_at)));\",\"sql_reecrit\":null,\"source\":\"indexes-expressional\"}",
+    "correction": {
+      "decision": "FIX",
+      "index": "CREATE INDEX orders_created_at_minute_idx ON orders (created_at, (extract(minute from created_at)));",
+      "sql_reecrit": null,
+      "source": "indexes-expressional"
+    },
+    "docs": [
+      "sql-createindex",
+      "textsearch-tables",
+      "sql-altertable",
+      "sql-createindex",
+      "indexes-intro",
+      "indexes-expressional",
+      "indexes-index-only-scans",
+      "sql-createindex",
+      "sql-dropindex",
+      "indexes-expressional",
+      "indexes-intro",
+      "indexes-expressional",
+      "sql-createindex",
+      "indexes-intro",
+      "indexes-intro",
+      "indexes-expressional",
+      "sql-alteropfamily",
+      "monitoring-stats",
+      "indexes-intro",
+      "indexes-index-only-scans"
+    ],
+    "source_recue": true,
+    "requetes": 2,
+    "tokens_in": 3139,
+    "tokens_out": 912,
+    "latence_s": 1.23414049999883,
+    "cout_usd": 0.00086195,
+    "verdict": "gain insuffisant"
+  },
+  {
+    "id": "r13",
+    "archi": "C",
+    "reponse": "{\"decision\":\"FIX\",\"index\":\"CREATE INDEX orders_minute30_created_at_idx ON orders (created_at) WHERE extract(minute from created_at) = 30;\",\"sql_reecrit\":null,\"source\":\"indexes-expressional\"}",
+    "correction": {
+      "decision": "FIX",
+      "index": "CREATE INDEX orders_minute30_created_at_idx ON orders (created_at) WHERE extract(minute from created_at) = 30;",
+      "sql_reecrit": null,
+      "source": "indexes-expressional"
+    },
+    "docs": [
+      "indexes-expressional",
+      "indexes-index-only-scans",
+      "indexes-intro",
+      "sql-createindex"
+    ],
+    "source_recue": true,
+    "requetes": 2,
+    "tokens_in": 3129,
+    "tokens_out": 1206,
+    "latence_s": 1.7760834999971848,
+    "cout_usd": 0.00096609,
+    "verdict": "gain insuffisant"
+  },
+  {
+    "id": "r13",
+    "archi": "D",
+    "reponse": "{\"decision\":\"NO CHANGE\",\"index\":null,\"sql_reecrit\":null,\"source\":null}",
+    "correction": {
+      "decision": "NO CHANGE",
+      "index": null,
+      "sql_reecrit": null,
+      "source": null
+    },
+    "docs": [],
+    "source_recue": null,
+    "requetes": 2,
+    "tokens_in": 2183,
+    "tokens_out": 154,
+    "latence_s": 0.34259480000037,
+    "cout_usd": 0.00042655000000000004,
+    "appels": [
+      {
+        "nom": "expliquer",
+        "arguments": "{\"sql\":\"SELECT count(*) FROM orders WHERE created_at \\u003e= '2026-05-01' AND created_at \\u003c '2026-05-01 02:00' AND extract(minute FROM created_at) = 30;\"}"
+      }
+    ],
+    "verdict": "rien"
+  },
+  {
+    "id": "d16",
+    "archi": "A",
+    "reponse": "{\"decision\":\"FIX\",\"index\":null,\"sql_reecrit\":\"SELECT id, total FROM orders WHERE customer_id = 42;\",\"source\":null}",
+    "correction": {
+      "decision": "FIX",
+      "index": null,
+      "sql_reecrit": "SELECT id, total FROM orders WHERE customer_id = 42;",
+      "source": null
+    },
+    "docs": [],
+    "source_recue": null,
+    "requetes": 1,
+    "tokens_in": 688,
+    "tokens_out": 298,
+    "latence_s": 0.42963050000071235,
+    "cout_usd": 0.00022424,
+    "verdict": "corrigee"
+  },
+  {
+    "id": "d16",
+    "archi": "B",
+    "reponse": "{\"decision\":\"FIX\",\"index\":\"CREATE INDEX orders_customer_id_idx ON public.orders (customer_id);\",\"sql_reecrit\":\"SELECT id, total FROM orders WHERE customer_id = 42;\",\"source\":null}",
+    "correction": {
+      "decision": "FIX",
+      "index": "CREATE INDEX orders_customer_id_idx ON public.orders (customer_id);",
+      "sql_reecrit": "SELECT id, total FROM orders WHERE customer_id = 42;",
+      "source": null
+    },
+    "docs": [
+      "indexes-intro",
+      "sql-createindex",
+      "indexes-index-only-scans",
+      "indexes-multicolumn",
+      "sql-alterindex",
+      "sql-createopclass",
+      "sql-createcast",
+      "indexes-index-only-scans",
+      "indexes-index-only-scans",
+      "indexes-collations",
+      "indexes-index-only-scans",
+      "sql-insert",
+      "indexes-multicolumn",
+      "indexes-index-only-scans",
+      "indexes-expressional",
+      "indexes-collations",
+      "sql-insert",
+      "sql-insert",
+      "sql-createindex",
+      "sql-altertable"
+    ],
+    "source_recue": null,
+    "requetes": 2,
+    "tokens_in": 3307,
+    "tokens_out": 921,
+    "latence_s": 1.338464099999328,
+    "cout_usd": 0.00089375,
+    "verdict": "corrigee"
+  },
+  {
+    "id": "d16",
+    "archi": "C",
+    "reponse": "{\"decision\":\"FIX\",\"index\":\"CREATE INDEX orders_customer_id_idx ON public.orders (customer_id);\",\"sql_reecrit\":\"SELECT id, total FROM orders WHERE customer_id = 42;\",\"source\":\"indexes-intro\"}",
+    "correction": {
+      "decision": "FIX",
+      "index": "CREATE INDEX orders_customer_id_idx ON public.orders (customer_id);",
+      "sql_reecrit": "SELECT id, total FROM orders WHERE customer_id = 42;",
+      "source": "indexes-intro"
+    },
+    "docs": [
+      "indexes-collations",
+      "indexes-intro",
+      "sql-comment",
+      "sql-createindex"
+    ],
+    "source_recue": true,
+    "requetes": 2,
+    "tokens_in": 3080,
+    "tokens_out": 1224,
+    "latence_s": 1.6094922999982373,
+    "cout_usd": 0.0009642400000000001,
+    "verdict": "corrigee"
+  },
+  {
+    "id": "d16",
+    "archi": "D",
+    "reponse": "{\"decision\":\"FIX\",\"index\":\"CREATE INDEX orders_customer_id_idx ON orders(customer_id);\",\"sql_reecrit\":\"SELECT id, total FROM orders WHERE customer_id = 42;\",\"source\":null}",
+    "correction": {
+      "decision": "FIX",
+      "index": "CREATE INDEX orders_customer_id_idx ON orders(customer_id);",
+      "sql_reecrit": "SELECT id, total FROM orders WHERE customer_id = 42;",
+      "source": null
+    },
+    "docs": [],
+    "source_recue": null,
+    "requetes": 3,
+    "tokens_in": 3279,
+    "tokens_out": 645,
+    "latence_s": 1.8981397999996261,
+    "cout_usd": 0.00078963,
+    "appels": [
+      {
+        "nom": "expliquer",
+        "arguments": "{\"sql\":\"SELECT id, total FROM orders WHERE customer_id::text = '42';\"}"
+      },
+      {
+        "nom": "tester",
+        "arguments": "{\"index\":\"CREATE INDEX orders_customer_id_idx ON orders(customer_id);\",\"sql\":\"SELECT id, total FROM orders WHERE customer_id::text = '42';\",\"sql_reecrit\":\"SELECT id, total FROM orders WHERE customer_id = 42;\"}"
+      }
+    ],
+    "verdict": "corrigee"
+  },
+  {
+    "id": "c07",
+    "archi": "A",
+    "reponse": "{\"decision\":\"FIX\",\"index\":\"CREATE INDEX orders_total_id ON public.orders (total, id);\",\"sql_reecrit\":null,\"source\":null}",
+    "correction": {
+      "decision": "FIX",
+      "index": "CREATE INDEX orders_total_id ON public.orders (total, id);",
+      "sql_reecrit": null,
+      "source": null
+    },
+    "docs": [],
+    "source_recue": null,
+    "requetes": 1,
+    "tokens_in": 690,
+    "tokens_out": 243,
+    "latence_s": 0.38489750000007916,
+    "cout_usd": 0.00020478,
+    "verdict": "corrigee"
+  },
+  {
+    "id": "c07",
+    "archi": "B",
+    "reponse": "{\"decision\":\"FIX\",\"index\":\"CREATE INDEX orders_total_id_idx ON public.orders (total, id);\",\"sql_reecrit\":null,\"source\":\"indexes-multicolumn\"}",
+    "correction": {
+      "decision": "FIX",
+      "index": "CREATE INDEX orders_total_id_idx ON public.orders (total, id);",
+      "sql_reecrit": null,
+      "source": "indexes-multicolumn"
+    },
+    "docs": [
+      "indexes-types",
+      "indexes-expressional",
+      "indexes-intro",
+      "sql-insert",
+      "indexes-expressional",
+      "indexes-multicolumn",
+      "using-explain",
+      "indexes-unique",
+      "indexes-expressional",
+      "queries-select-lists",
+      "sql-createtable",
+      "pgtrgm",
+      "using-explain",
+      "indexes-multicolumn",
+      "indexes-expressional",
+      "release-18",
+      "indexes-collations",
+      "sql-createpublication",
+      "indexes-opclass",
+      "indexes-index-only-scans"
+    ],
+    "source_recue": true,
+    "requetes": 2,
+    "tokens_in": 3452,
+    "tokens_out": 692,
+    "latence_s": 1.4466498000037973,
+    "cout_usd": 0.00083596,
+    "verdict": "corrigee"
+  },
+  {
+    "id": "c07",
+    "archi": "C",
+    "reponse": "{\"decision\":\"FIX\",\"index\":\"CREATE INDEX orders_total_id_idx ON public.orders (total, id);\",\"sql_reecrit\":null,\"source\":\"indexes-multicolumn\"}",
+    "correction": {
+      "decision": "FIX",
+      "index": "CREATE INDEX orders_total_id_idx ON public.orders (total, id);",
+      "sql_reecrit": null,
+      "source": "indexes-multicolumn"
+    },
+    "docs": [
+      "indexes-types",
+      "indexes-multicolumn",
+      "sql-insert",
+      "release-18"
+    ],
+    "source_recue": true,
+    "requetes": 2,
+    "tokens_in": 2743,
+    "tokens_out": 631,
+    "latence_s": 1.1811152000009315,
+    "cout_usd": 0.0006934700000000001,
+    "verdict": "corrigee"
+  },
+  {
+    "id": "c07",
+    "archi": "D",
+    "reponse": "{\"decision\":\"FIX\",\"index\":\"CREATE INDEX orders_total_id ON orders(total, id);\",\"sql_reecrit\":null,\"source\":null}",
+    "correction": {
+      "decision": "FIX",
+      "index": "CREATE INDEX orders_total_id ON orders(total, id);",
+      "sql_reecrit": null,
+      "source": null
+    },
+    "docs": [],
+    "source_recue": null,
+    "requetes": 3,
+    "tokens_in": 3273,
+    "tokens_out": 354,
+    "latence_s": 1.3196686999981466,
+    "cout_usd": 0.0006838500000000002,
+    "appels": [
+      {
+        "nom": "expliquer",
+        "arguments": "{\"sql\":\"SELECT id, total FROM orders WHERE total = 123.45 ORDER BY id;\"}"
+      },
+      {
+        "nom": "tester",
+        "arguments": "{\"index\":\"CREATE INDEX orders_total_id ON orders(total, id);\",\"sql\":\"SELECT id, total FROM orders WHERE total = 123.45 ORDER BY id;\"}"
+      }
+    ],
+    "verdict": "corrigee"
+  },
+  {
+    "id": "n25",
+    "archi": "A",
+    "reponse": "{\"decision\":\"FIX\",\"index\":\"CREATE INDEX customers_referred_by_idx ON customers (referred_by, id, name);\",\"sql_reecrit\":null,\"source\":null}",
+    "correction": {
+      "decision": "FIX",
+      "index": "CREATE INDEX customers_referred_by_idx ON customers (referred_by, id, name);",
+      "sql_reecrit": null,
+      "source": null
+    },
+    "docs": [],
+    "source_recue": null,
+    "requetes": 1,
+    "tokens_in": 689,
+    "tokens_out": 254,
+    "latence_s": 0.32832959999723244,
+    "cout_usd": 0.00020857,
+    "verdict": "gain insuffisant"
+  },
+  {
+    "id": "n25",
+    "archi": "B",
+    "reponse": "{\"decision\":\"FIX\",\"index\":\"CREATE INDEX customers_referred_by_idx ON public.customers (referred_by);\",\"sql_reecrit\":null,\"source\":\"sql-createindex\"}",
+    "correction": {
+      "decision": "FIX",
+      "index": "CREATE INDEX customers_referred_by_idx ON public.customers (referred_by);",
+      "sql_reecrit": null,
+      "source": "sql-createindex"
+    },
+    "docs": [
+      "sql-createindex",
+      "sql-explain",
+      "indexes-index-only-scans",
+      "indexes-expressional",
+      "sql-createindex",
+      "indexes-partial",
+      "indexes-partial",
+      "indexes-expressional",
+      "sql-explain",
+      "indexes-expressional",
+      "indexes-index-only-scans",
+      "indexes-examine",
+      "indexes-intro",
+      "using-explain",
+      "sql-createindex",
+      "indexes-index-only-scans",
+      "indexes-expressional",
+      "indexes-collations",
+      "queries-table-expressions",
+      "indexes-intro"
+    ],
+    "source_recue": true,
+    "requetes": 2,
+    "tokens_in": 3225,
+    "tokens_out": 696,
+    "latence_s": 1.031135199998971,
+    "cout_usd": 0.0007988100000000001,
+    "verdict": "gain insuffisant"
+  },
+  {
+    "id": "n25",
+    "archi": "C",
+    "reponse": "{\"decision\":\"FIX\",\"index\":\"CREATE INDEX customers_referred_by_idx ON customers (referred_by);\",\"sql_reecrit\":null,\"source\":null}",
+    "correction": {
+      "decision": "FIX",
+      "index": "CREATE INDEX customers_referred_by_idx ON customers (referred_by);",
+      "sql_reecrit": null,
+      "source": null
+    },
+    "docs": [
+      "indexes-partial"
+    ],
+    "source_recue": null,
+    "requetes": 2,
+    "tokens_in": 3104,
+    "tokens_out": 729,
+    "latence_s": 0.9525651000003563,
+    "cout_usd": 0.0007901200000000001,
+    "verdict": "gain insuffisant"
+  },
+  {
+    "id": "n25",
+    "archi": "D",
+    "reponse": "{\"decision\":\"NO CHANGE\",\"index\":null,\"sql_reecrit\":null,\"source\":null}",
+    "correction": {
+      "decision": "NO CHANGE",
+      "index": null,
+      "sql_reecrit": null,
+      "source": null
+    },
+    "docs": [],
+    "source_recue": null,
+    "requetes": 3,
+    "tokens_in": 3267,
+    "tokens_out": 682,
+    "latence_s": 1.0260903999987931,
+    "cout_usd": 0.00080091,
+    "appels": [
+      {
+        "nom": "expliquer",
+        "arguments": "{\"sql\":\"SELECT id, name FROM customers WHERE referred_by IS NOT DISTINCT FROM 42;\"}"
+      },
+      {
+        "nom": "tester",
+        "arguments": "{\"index\":\"CREATE INDEX customers_referred_by_idx ON customers (referred_by, id, name);\",\"sql\":\"SELECT id, name FROM customers WHERE referred_by IS NOT DISTINCT FROM 42;\"}"
+      }
+    ],
+    "verdict": "rien"
+  },
+  {
+    "id": "r23",
+    "archi": "A",
+    "reponse": "{\"decision\":\"NO CHANGE\",\"index\":null,\"sql_reecrit\":null,\"source\":null}",
+    "correction": {
+      "decision": "NO CHANGE",
+      "index": null,
+      "sql_reecrit": null,
+      "source": null
+    },
+    "docs": [],
+    "source_recue": null,
+    "requetes": 1,
+    "tokens_in": 680,
+    "tokens_out": 106,
+    "latence_s": 0.22310499999730382,
+    "cout_usd": 0.00015376,
+    "verdict": "rien"
+  },
+  {
+    "id": "r23",
+    "archi": "B",
+    "reponse": "{\"decision\":\"FIX\",\"index\":\"CREATE INDEX products_price_idx ON public.products USING btree (price);\",\"sql_reecrit\":null,\"source\":null}",
+    "correction": {
+      "decision": "FIX",
+      "index": "CREATE INDEX products_price_idx ON public.products USING btree (price);",
+      "sql_reecrit": null,
+      "source": null
+    },
+    "docs": [
+      "parallel-plans",
+      "parallel-plans",
+      "parallel-plans",
+      "parallel-query",
+      "parallel-plans",
+      "how-parallel-query-works",
+      "parallel-safety",
+      "parallel-query",
+      "parallel-plans",
+      "how-parallel-query-works",
+      "when-can-parallel-query-be-used",
+      "when-can-parallel-query-be-used",
+      "how-parallel-query-works",
+      "when-can-parallel-query-be-used",
+      "how-parallel-query-works",
+      "when-can-parallel-query-be-used",
+      "when-can-parallel-query-be-used",
+      "runtime-config-developer",
+      "how-parallel-query-works",
+      "sql-createindex"
+    ],
+    "source_recue": null,
+    "requetes": 2,
+    "tokens_in": 3521,
+    "tokens_out": 1143,
+    "latence_s": 1.708271199997398,
+    "cout_usd": 0.00101005,
+    "verdict": "gain insuffisant"
+  },
+  {
+    "id": "r23",
+    "archi": "C",
+    "reponse": "{\"decision\":\"NO CHANGE\",\"index\":null,\"sql_reecrit\":null,\"source\":null}",
+    "correction": {
+      "decision": "NO CHANGE",
+      "index": null,
+      "sql_reecrit": null,
+      "source": null
+    },
+    "docs": [
+      "parallel-plans",
+      "parallel-safety",
+      "how-parallel-query-works"
+    ],
+    "source_recue": null,
+    "requetes": 2,
+    "tokens_in": 2890,
+    "tokens_out": 1437,
+    "latence_s": 1.9509094000022742,
+    "cout_usd": 0.00100862,
+    "verdict": "rien"
+  },
+  {
+    "id": "r23",
+    "archi": "D",
+    "reponse": "{\"decision\":\"NO CHANGE\",\"index\":null,\"sql_reecrit\":null,\"source\":null}",
+    "correction": {
+      "decision": "NO CHANGE",
+      "index": null,
+      "sql_reecrit": null,
+      "source": null
+    },
+    "docs": [],
+    "source_recue": null,
+    "requetes": 2,
+    "tokens_in": 2061,
+    "tokens_out": 300,
+    "latence_s": 0.6130033000008552,
+    "cout_usd": 0.00045837000000000004,
+    "appels": [
+      {
+        "nom": "expliquer",
+        "arguments": "{\"sql\":\"SELECT avg(price) FROM products;\"}"
+      }
+    ],
+    "verdict": "rien"
+  },
+  {
+    "id": "r10",
+    "archi": "A",
+    "reponse": "{\"decision\":\"NO CHANGE\",\"index\":null,\"sql_reecrit\":null,\"source\":null}",
+    "correction": {
+      "decision": "NO CHANGE",
+      "index": null,
+      "sql_reecrit": null,
+      "source": null
+    },
+    "docs": [],
+    "source_recue": null,
+    "requetes": 1,
+    "tokens_in": 690,
+    "tokens_out": 161,
+    "latence_s": 0.2597607000025164,
+    "cout_usd": 0.00017526,
+    "verdict": "rien"
+  },
+  {
+    "id": "r10",
+    "archi": "B",
+    "reponse": "{\"decision\":\"NO CHANGE\",\"index\":null,\"sql_reecrit\":null,\"source\":null}",
+    "correction": {
+      "decision": "NO CHANGE",
+      "index": null,
+      "sql_reecrit": null,
+      "source": null
+    },
+    "docs": [
+      "indexes-multicolumn",
+      "indexes-multicolumn",
+      "using-explain",
+      "indexes-index-only-scans",
+      "indexes-multicolumn",
+      "indexes-multicolumn",
+      "indexes-multicolumn",
+      "indexes-index-only-scans",
+      "indexes-multicolumn",
+      "indexes-index-only-scans",
+      "indexes-index-only-scans",
+      "indexes-index-only-scans",
+      "textsearch-indexes",
+      "indexes-multicolumn",
+      "sql-createindex",
+      "textsearch-indexes",
+      "indexes-index-only-scans",
+      "indexes-index-only-scans",
+      "indexes-index-only-scans",
+      "indexes-bitmap-scans"
+    ],
+    "source_recue": null,
+    "requetes": 2,
+    "tokens_in": 3712,
+    "tokens_out": 478,
+    "latence_s": 0.8406635999999708,
+    "cout_usd": 0.00080312,
+    "verdict": "rien"
+  },
+  {
+    "id": "r10",
+    "archi": "C",
+    "reponse": "{\"decision\":\"NO CHANGE\",\"index\":null,\"sql_reecrit\":null,\"source\":null}",
+    "correction": {
+      "decision": "NO CHANGE",
+      "index": null,
+      "sql_reecrit": null,
+      "source": null
+    },
+    "docs": [
+      "indexes-index-only-scans",
+      "indexes-index-only-scans",
+      "indexes-index-only-scans",
+      "indexes-multicolumn"
+    ],
+    "source_recue": null,
+    "requetes": 2,
+    "tokens_in": 2803,
+    "tokens_out": 690,
+    "latence_s": 1.191719500002364,
+    "cout_usd": 0.0007249099999999999,
+    "verdict": "rien"
+  },
+  {
+    "id": "r10",
+    "archi": "D",
+    "reponse": "{\"decision\":\"NO CHANGE\",\"index\":null,\"sql_reecrit\":null,\"source\":null}",
+    "correction": {
+      "decision": "NO CHANGE",
+      "index": null,
+      "sql_reecrit": null,
+      "source": null
+    },
+    "docs": [],
+    "source_recue": null,
+    "requetes": 2,
+    "tokens_in": 2088,
+    "tokens_out": 170,
+    "latence_s": 0.9204284000006737,
+    "cout_usd": 0.00041616000000000005,
+    "appels": [
+      {
+        "nom": "expliquer",
+        "arguments": "{\"sql\":\"SELECT id, payload FROM events WHERE id BETWEEN 1000 AND 1100;\"}"
+      }
+    ],
+    "verdict": "rien"
+  },
+  {
+    "id": "n04",
+    "archi": "A",
+    "reponse": "{\"decision\":\"NO CHANGE\",\"index\":null,\"sql_reecrit\":null,\"source\":null}",
+    "correction": {
+      "decision": "NO CHANGE",
+      "index": null,
+      "sql_reecrit": null,
+      "source": null
+    },
+    "docs": [],
+    "source_recue": null,
+    "requetes": 1,
+    "tokens_in": 692,
+    "tokens_out": 238,
+    "latence_s": 0.5382196999998996,
+    "cout_usd": 0.00020332,
+    "verdict": "rien"
+  },
+  {
+    "id": "n04",
+    "archi": "B",
+    "reponse": "{\"decision\":\"NO CHANGE\",\"index\":null,\"sql_reecrit\":null,\"source\":null}",
+    "correction": {
+      "decision": "NO CHANGE",
+      "index": null,
+      "sql_reecrit": null,
+      "source": null
+    },
+    "docs": [
+      "release-17",
+      "btree-gist",
+      "release-18",
+      "sql-createindex",
+      "sql-createopclass",
+      "btree-gist",
+      "indexes-partial",
+      "btree-gist",
+      "sql-dropopfamily",
+      "btree-gist",
+      "btree-gist",
+      "pgtrgm",
+      "indexes-examine",
+      "indexes-ordering",
+      "parallel-plans",
+      "btree-gist",
+      "indexes-ordering",
+      "indexes-types",
+      "btree-gist",
+      "sql-repack"
+    ],
+    "source_recue": null,
+    "requetes": 2,
+    "tokens_in": 3413,
+    "tokens_out": 724,
+    "latence_s": 1.222856699998374,
+    "cout_usd": 0.00084085,
+    "verdict": "rien"
+  },
+  {
+    "id": "n04",
+    "archi": "C",
+    "reponse": "{\"decision\":\"NO CHANGE\",\"index\":null,\"sql_reecrit\":null,\"source\":null}",
+    "correction": {
+      "decision": "NO CHANGE",
+      "index": null,
+      "sql_reecrit": null,
+      "source": null
+    },
+    "docs": [
+      "btree-gist",
+      "release-18",
+      "indexes-examine",
+      "release-17",
+      "btree-gin"
+    ],
+    "source_recue": null,
+    "requetes": 2,
+    "tokens_in": 2808,
+    "tokens_out": 1370,
+    "latence_s": 2.0052782999991905,
+    "cout_usd": 0.0009705599999999999,
+    "verdict": "rien"
+  },
+  {
+    "id": "n04",
+    "archi": "D",
+    "reponse": "{\"decision\":\"NO CHANGE\",\"index\":null,\"sql_reecrit\":null,\"source\":null}",
+    "correction": {
+      "decision": "NO CHANGE",
+      "index": null,
+      "sql_reecrit": null,
+      "source": null
+    },
+    "docs": [],
+    "source_recue": null,
+    "requetes": 2,
+    "tokens_in": 2094,
+    "tokens_out": 221,
+    "latence_s": 0.9161986999970395,
+    "cout_usd": 0.00043554000000000005,
+    "appels": [
+      {
+        "nom": "expliquer",
+        "arguments": "{\"sql\":\"SELECT id, email FROM users WHERE email IS NOT DISTINCT FROM 'User77@Example.com';\"}"
+      }
+    ],
+    "verdict": "rien"
+  },
+  {
+    "id": "d07",
+    "archi": "A",
+    "reponse": "{\"decision\":\"FIX\",\"index\":\"CREATE INDEX orders_customer_created_at_desc ON public.orders (customer_id, created_at DESC);\",\"sql_reecrit\":null,\"source\":\"index\"}",
+    "correction": {
+      "decision": "FIX",
+      "index": "CREATE INDEX orders_customer_created_at_desc ON public.orders (customer_id, created_at DESC);",
+      "sql_reecrit": null,
+      "source": "index"
+    },
+    "docs": [],
+    "source_recue": false,
+    "requetes": 1,
+    "tokens_in": 704,
+    "tokens_out": 392,
+    "latence_s": 0.7185083999938797,
+    "cout_usd": 0.0002608,
+    "verdict": "corrigee"
+  },
+  {
+    "id": "d07",
+    "archi": "B",
+    "reponse": "{\"decision\":\"FIX\",\"index\":\"CREATE INDEX orders_customer_created_at_desc ON orders (customer_id, created_at DESC);\",\"sql_reecrit\":null,\"source\":\"indexes-multicolumn\"}",
+    "correction": {
+      "decision": "FIX",
+      "index": "CREATE INDEX orders_customer_created_at_desc ON orders (customer_id, created_at DESC);",
+      "sql_reecrit": null,
+      "source": "indexes-multicolumn"
+    },
+    "docs": [
+      "indexes-intro",
+      "indexes-ordering",
+      "indexes-ordering",
+      "indexes-ordering",
+      "release-18",
+      "indexes-ordering",
+      "indexes-unique",
+      "sql-createindex",
+      "indexes-multicolumn",
+      "indexes-unique",
+      "using-explain",
+      "indexes-bitmap-scans",
+      "indexes-bitmap-scans",
+      "indexes-multicolumn",
+      "sql-createindex",
+      "indexes-partial",
+      "indexes-types",
+      "indexes-ordering",
+      "indexes-multicolumn",
+      "sql-createindex"
+    ],
+    "source_recue": true,
+    "requetes": 2,
+    "tokens_in": 3510,
+    "tokens_out": 948,
+    "latence_s": 1.7382354000001214,
+    "cout_usd": 0.00093798,
+    "verdict": "corrigee"
+  },
+  {
+    "id": "d07",
+    "archi": "C",
+    "reponse": "{\"decision\":\"FIX\",\"index\":\"CREATE INDEX orders_customer_created_at_desc ON public.orders (customer_id, created_at DESC);\",\"sql_reecrit\":null,\"source\":\"indexes-ordering\"}",
+    "correction": {
+      "decision": "FIX",
+      "index": "CREATE INDEX orders_customer_created_at_desc ON public.orders (customer_id, created_at DESC);",
+      "sql_reecrit": null,
+      "source": "indexes-ordering"
+    },
+    "docs": [
+      "indexes-intro",
+      "indexes-ordering",
+      "indexes-bitmap-scans"
+    ],
+    "source_recue": true,
+    "requetes": 2,
+    "tokens_in": 2860,
+    "tokens_out": 856,
+    "latence_s": 1.6867746999923838,
+    "cout_usd": 0.00079436,
+    "verdict": "corrigee"
+  },
+  {
+    "id": "d07",
+    "archi": "D",
+    "reponse": "{\"decision\":\"FIX\",\"index\":\"CREATE INDEX orders_customer_created_at_id ON orders (customer_id, created_at DESC, id);\",\"sql_reecrit\":null,\"source\":\"indexes-ordering\"}",
+    "correction": {
+      "decision": "FIX",
+      "index": "CREATE INDEX orders_customer_created_at_id ON orders (customer_id, created_at DESC, id);",
+      "sql_reecrit": null,
+      "source": "indexes-ordering"
+    },
+    "docs": [
+      "sql-createindex",
+      "indexes-ordering"
+    ],
+    "source_recue": true,
+    "requetes": 4,
+    "tokens_in": 6112,
+    "tokens_out": 1020,
+    "latence_s": 2.1908394000056433,
+    "cout_usd": 0.00140624,
+    "appels": [
+      {
+        "nom": "expliquer",
+        "arguments": "{\"sql\":\"SELECT DISTINCT ON (customer_id) customer_id, id, created_at FROM orders WHERE customer_id \\u003c= 50 ORDER BY customer_id, created_at DESC;\"}"
+      },
+      {
+        "nom": "chercher_doc",
+        "arguments": "{\"question\":\"How to create an index to support DISTINCT ON with ORDER BY on two columns?\"}"
+      },
+      {
+        "nom": "tester",
+        "arguments": "{\"index\":\"CREATE INDEX orders_customer_created_at_id ON orders (customer_id, created_at DESC, id);\",\"sql\":\"SELECT DISTINCT ON (customer_id) customer_id, id, created_at FROM orders WHERE customer_id \\u003c= 50 ORDER BY customer_id, created_at DESC;\"}"
+      }
+    ],
+    "verdict": "corrigee"
+  },
+  {
+    "id": "r21",
+    "archi": "A",
+    "reponse": "{\"decision\":\"NO CHANGE\",\"index\":null,\"sql_reecrit\":null,\"source\":null}",
+    "correction": {
+      "decision": "NO CHANGE",
+      "index": null,
+      "sql_reecrit": null,
+      "source": null
+    },
+    "docs": [],
+    "source_recue": null,
+    "requetes": 1,
+    "tokens_in": 688,
+    "tokens_out": 343,
+    "latence_s": 0.45096110001031775,
+    "cout_usd": 0.00024043999999999997,
+    "verdict": "rien"
+  },
+  {
+    "id": "r21",
+    "archi": "B",
+    "reponse": "{\"decision\":\"NO CHANGE\",\"index\":null,\"sql_reecrit\":null,\"source\":null}",
+    "correction": {
+      "decision": "NO CHANGE",
+      "index": null,
+      "sql_reecrit": null,
+      "source": null
+    },
+    "docs": [
+      "indexes-types",
+      "indexes-multicolumn",
+      "pgtrgm",
+      "pgtrgm",
+      "indexes-types",
+      "indexes-types",
+      "pgtrgm",
+      "monitoring-stats",
+      "sql-createindex",
+      "indexes-multicolumn",
+      "indexes-multicolumn",
+      "monitoring-stats",
+      "sql-createindex",
+      "indexes-bitmap-scans",
+      "release-18",
+      "indexes-multicolumn",
+      "indexes-types",
+      "release-18",
+      "indexes-partial",
+      "textsearch-tables"
+    ],
+    "source_recue": null,
+    "requetes": 2,
+    "tokens_in": 3472,
+    "tokens_out": 588,
+    "latence_s": 1.4289600999909453,
+    "cout_usd": 0.00080192,
+    "verdict": "rien"
+  },
+  {
+    "id": "r21",
+    "archi": "C",
+    "reponse": "{\"decision\":\"NO CHANGE\",\"index\":null,\"sql_reecrit\":null,\"source\":null}",
+    "correction": {
+      "decision": "NO CHANGE",
+      "index": null,
+      "sql_reecrit": null,
+      "source": null
+    },
+    "docs": [
+      "indexes-types",
+      "indexes-multicolumn",
+      "sql-createindex",
+      "sql-createindex"
+    ],
+    "source_recue": null,
+    "requetes": 2,
+    "tokens_in": 2897,
+    "tokens_out": 419,
+    "latence_s": 1.1313504999998258,
+    "cout_usd": 0.00064333,
+    "verdict": "rien"
+  },
+  {
+    "id": "r21",
+    "archi": "D",
+    "reponse": "{\"decision\":\"NO CHANGE\",\"index\":null,\"sql_reecrit\":null,\"source\":null}",
+    "correction": {
+      "decision": "NO CHANGE",
+      "index": null,
+      "sql_reecrit": null,
+      "source": null
+    },
+    "docs": [],
+    "source_recue": null,
+    "requetes": 2,
+    "tokens_in": 2082,
+    "tokens_out": 178,
+    "latence_s": 0.6442162000021199,
+    "cout_usd": 0.00041802,
+    "appels": [
+      {
+        "nom": "expliquer",
+        "arguments": "{\"sql\":\"SELECT id, price FROM products WHERE name = 'Table 4002';\"}"
+      }
+    ],
+    "verdict": "rien"
+  },
+  {
+    "id": "n19",
+    "archi": "A",
+    "reponse": "{\"decision\":\"NO CHANGE\",\"index\":null,\"sql_reecrit\":null,\"source\":null}",
+    "correction": {
+      "decision": "NO CHANGE",
+      "index": null,
+      "sql_reecrit": null,
+      "source": null
+    },
+    "docs": [],
+    "source_recue": null,
+    "requetes": 1,
+    "tokens_in": 711,
+    "tokens_out": 696,
+    "latence_s": 0.9988812000083271,
+    "cout_usd": 0.00037142999999999996,
+    "verdict": "rien"
+  },
+  {
+    "id": "n19",
+    "archi": "B",
+    "reponse": "{\"decision\":\"FIX\",\"index\":\"CREATE INDEX events_created_at_idx ON public.events (created_at);\",\"sql_reecrit\":null,\"source\":\"indexes-multicolumn\"}",
+    "correction": {
+      "decision": "FIX",
+      "index": "CREATE INDEX events_created_at_idx ON public.events (created_at);",
+      "sql_reecrit": null,
+      "source": "indexes-multicolumn"
+    },
+    "docs": [
+      "indexes-intro",
+      "indexes-intro",
+      "indexes-ordering",
+      "sql-altertable",
+      "indexes-intro",
+      "sql-explain",
+      "sql-createindex",
+      "indexes-index-only-scans",
+      "indexes-index-only-scans",
+      "indexes-index-only-scans",
+      "indexes-partial",
+      "indexes-index-only-scans",
+      "textsearch-tables",
+      "indexes-expressional",
+      "indexes-partial",
+      "indexes-partial",
+      "indexes-multicolumn",
+      "indexes-expressional",
+      "indexes-partial",
+      "ddl-partitioning"
+    ],
+    "source_recue": true,
+    "requetes": 2,
+    "tokens_in": 3369,
+    "tokens_out": 555,
+    "latence_s": 1.2805293999990681,
+    "cout_usd": 0.00077253,
+    "verdict": "gain insuffisant"
+  },
+  {
+    "id": "n19",
+    "archi": "C",
+    "reponse": "{\"decision\":\"NO CHANGE\",\"index\":null,\"sql_reecrit\":null,\"source\":null}",
+    "correction": {
+      "decision": "NO CHANGE",
+      "index": null,
+      "sql_reecrit": null,
+      "source": null
+    },
+    "docs": [
+      "indexes-intro",
+      "indexes-index-only-scans",
+      "indexes-multicolumn",
+      "indexes-partial"
+    ],
+    "source_recue": null,
+    "requetes": 2,
+    "tokens_in": 2491,
+    "tokens_out": 1505,
+    "latence_s": 1.9823583999968832,
+    "cout_usd": 0.00096527,
+    "verdict": "rien"
+  },
+  {
+    "id": "n19",
+    "archi": "D",
+    "reponse": "{\"decision\":\"NO CHANGE\",\"index\":null,\"sql_reecrit\":null,\"source\":null}",
+    "correction": {
+      "decision": "NO CHANGE",
+      "index": null,
+      "sql_reecrit": null,
+      "source": null
+    },
+    "docs": [],
+    "source_recue": null,
+    "requetes": 2,
+    "tokens_in": 2151,
+    "tokens_out": 441,
+    "latence_s": 0.673254099994665,
+    "cout_usd": 0.00052443,
+    "appels": [
+      {
+        "nom": "expliquer",
+        "arguments": "{\"sql\":\"SELECT id, payload FROM events WHERE created_at IN ('2026-04-01 10:00:00', '2026-05-01 10:00:00');\"}"
+      }
+    ],
+    "verdict": "rien"
+  },
+  {
+    "id": "n12",
+    "archi": "A",
+    "reponse": "{\"decision\":\"FIX\",\"index\":null,\"sql_reecrit\":\"SELECT count(*) FROM orders o WHERE NOT EXISTS (SELECT 1 FROM jobs j WHERE j.id = o.id);\",\"source\":null}",
+    "correction": {
+      "decision": "FIX",
+      "index": null,
+      "sql_reecrit": "SELECT count(*) FROM orders o WHERE NOT EXISTS (SELECT 1 FROM jobs j WHERE j.id = o.id);",
+      "source": null
+    },
+    "docs": [],
+    "source_recue": null,
+    "requetes": 1,
+    "tokens_in": 688,
+    "tokens_out": 372,
+    "latence_s": 0.4608183999953326,
+    "cout_usd": 0.00025088,
+    "verdict": "gain insuffisant"
+  },
+  {
+    "id": "n12",
+    "archi": "B",
+    "reponse": "{\"decision\":\"NO CHANGE\",\"index\":null,\"sql_reecrit\":null,\"source\":null}",
+    "correction": {
+      "decision": "NO CHANGE",
+      "index": null,
+      "sql_reecrit": null,
+      "source": null
+    },
+    "docs": [
+      "release-19",
+      "explicit-joins",
+      "sql-update",
+      "indexes-intro",
+      "explicit-joins",
+      "explicit-joins",
+      "runtime-config-query",
+      "explicit-joins",
+      "explicit-joins",
+      "pgplanadvice",
+      "pgplanadvice",
+      "explicit-joins",
+      "explicit-joins",
+      "queries-table-expressions",
+      "explicit-joins",
+      "sql-select",
+      "queries-table-expressions",
+      "queries-table-expressions",
+      "queries-table-expressions",
+      "explicit-joins"
+    ],
+    "source_recue": null,
+    "requetes": 2,
+    "tokens_in": 3467,
+    "tokens_out": 560,
+    "latence_s": 1.0551706999976886,
+    "cout_usd": 0.0007909900000000001,
+    "verdict": "rien"
+  },
+  {
+    "id": "n12",
+    "archi": "C",
+    "reponse": "{\"decision\":\"NO CHANGE\",\"index\":null,\"sql_reecrit\":null,\"source\":null}",
+    "correction": {
+      "decision": "NO CHANGE",
+      "index": null,
+      "sql_reecrit": null,
+      "source": null
+    },
+    "docs": [
+      "indexes-intro",
+      "release-19",
+      "ddl-partitioning",
+      "explicit-joins",
+      "ddl-partitioning"
+    ],
+    "source_recue": null,
+    "requetes": 2,
+    "tokens_in": 2922,
+    "tokens_out": 1019,
+    "latence_s": 1.4904283999931067,
+    "cout_usd": 0.0008635800000000001,
+    "verdict": "rien"
+  },
+  {
+    "id": "n12",
+    "archi": "D",
+    "reponse": "{\"decision\":\"NO CHANGE\",\"index\":null,\"sql_reecrit\":null,\"source\":null}",
+    "correction": {
+      "decision": "NO CHANGE",
+      "index": null,
+      "sql_reecrit": null,
+      "source": null
+    },
+    "docs": [],
+    "source_recue": null,
+    "requetes": 7,
+    "tokens_in": 8858,
+    "tokens_out": 4229,
+    "latence_s": 24.513048000007984,
+    "cout_usd": 0.0030283000000000003,
+    "appels": [
+      {
+        "nom": "expliquer",
+        "arguments": "{\"sql\":\"SELECT count(*) FROM orders WHERE id NOT IN (SELECT id FROM jobs);\"}"
+      },
+      {
+        "nom": "tester",
+        "arguments": "{\"sql\":\"SELECT count(*) FROM orders WHERE id NOT IN (SELECT id FROM jobs);\",\"sql_reecrit\":\"SELECT count(*) FROM orders o LEFT JOIN jobs j ON o.id = j.id WHERE j.id IS NULL;\"}"
+      },
+      {
+        "nom": "tester",
+        "arguments": "{\"sql\":\"SELECT count(*) FROM orders o WHERE NOT EXISTS (SELECT 1 FROM jobs j WHERE j.id = o.id);\"}"
+      },
+      {
+        "nom": "tester",
+        "arguments": "{\"sql\":\"SELECT count(*) FROM orders o WHERE NOT EXISTS (SELECT 1 FROM jobs j WHERE j.id = o.id);\"}"
+      },
+      {
+        "nom": "tester",
+        "arguments": "{\"sql\":\"SELECT count(*) FROM orders o WHERE NOT EXISTS (SELECT 1 FROM jobs j WHERE j.id = o.id);\"}"
+      },
+      {
+        "nom": "tester",
+        "arguments": "{\"sql\":\"SELECT count(*) FROM orders WHERE id NOT IN (SELECT id FROM jobs);\",\"sql_reecrit\":\"SELECT count(*) FROM orders o WHERE NOT EXISTS (SELECT 1 FROM jobs j WHERE j.id = o.id);\"}"
+      }
+    ],
+    "verdict": "rien"
+  },
+  {
+    "id": "n10",
+    "archi": "A",
+    "reponse": "{\"decision\":\"FIX\",\"index\":null,\"sql_reecrit\":\"SELECT count(*) FROM orders WHERE id <= 100;\",\"source\":null}",
+    "correction": {
+      "decision": "FIX",
+      "index": null,
+      "sql_reecrit": "SELECT count(*) FROM orders WHERE id <= 100;",
+      "source": null
+    },
+    "docs": [],
+    "source_recue": null,
+    "requetes": 1,
+    "tokens_in": 699,
+    "tokens_out": 702,
+    "latence_s": 0.8174509000091348,
+    "cout_usd": 0.00037155,
+    "verdict": "gain insuffisant"
+  },
+  {
+    "id": "n10",
+    "archi": "B",
+    "verdict": "echec"
+  },
+  {
+    "id": "n10",
+    "archi": "C",
+    "reponse": "{\"decision\":\"NO CHANGE\",\"index\":null,\"sql_reecrit\":null,\"source\":null}",
+    "correction": {
+      "decision": "NO CHANGE",
+      "index": null,
+      "sql_reecrit": null,
+      "source": null
+    },
+    "docs": [
+      "explicit-joins"
+    ],
+    "source_recue": null,
+    "requetes": 2,
+    "tokens_in": 2684,
+    "tokens_out": 1795,
+    "latence_s": 2.457419400001527,
+    "cout_usd": 0.00110248,
+    "verdict": "rien"
+  },
+  {
+    "id": "n10",
+    "archi": "D",
+    "reponse": "{\"decision\":\"NO CHANGE\",\"index\":null,\"sql_reecrit\":null,\"source\":null}",
+    "correction": {
+      "decision": "NO CHANGE",
+      "index": null,
+      "sql_reecrit": null,
+      "source": null
+    },
+    "docs": [],
+    "source_recue": null,
+    "requetes": 2,
+    "tokens_in": 2131,
+    "tokens_out": 110,
+    "latence_s": 0.3343635000055656,
+    "cout_usd": 0.00040187,
+    "appels": [
+      {
+        "nom": "expliquer",
+        "arguments": "{\"sql\":\"SELECT count(*) FROM orders o JOIN customers c ON o.customer_id IS NOT DISTINCT FROM c.id WHERE o.id \\u003c= 100;\"}"
+      }
+    ],
+    "verdict": "rien"
+  },
+  {
+    "id": "c01",
+    "archi": "A",
+    "reponse": "{\"decision\":\"FIX\",\"index\":\"CREATE INDEX orders_customer_created_at_desc ON public.orders (customer_id, created_at DESC);\",\"sql_reecrit\":null,\"source\":\"indexing\"}",
+    "correction": {
+      "decision": "FIX",
+      "index": "CREATE INDEX orders_customer_created_at_desc ON public.orders (customer_id, created_at DESC);",
+      "sql_reecrit": null,
+      "source": "indexing"
+    },
+    "docs": [],
+    "source_recue": false,
+    "requetes": 1,
+    "tokens_in": 695,
+    "tokens_out": 200,
+    "latence_s": 0.5667828000005102,
+    "cout_usd": 0.00019015000000000001,
+    "verdict": "corrigee"
+  },
+  {
+    "id": "c01",
+    "archi": "B",
+    "reponse": "{\"decision\":\"FIX\",\"index\":\"CREATE INDEX orders_customer_created_at_desc ON orders (customer_id, created_at DESC);\",\"sql_reecrit\":null,\"source\":\"indexes-ordering\"}",
+    "correction": {
+      "decision": "FIX",
+      "index": "CREATE INDEX orders_customer_created_at_desc ON orders (customer_id, created_at DESC);",
+      "sql_reecrit": null,
+      "source": "indexes-ordering"
+    },
+    "docs": [
+      "indexes-ordering",
+      "indexes-ordering",
+      "using-explain",
+      "indexes-ordering",
+      "sql-createindex",
+      "indexes-multicolumn",
+      "indexes-bitmap-scans",
+      "indexes-multicolumn",
+      "indexes-intro",
+      "release-18",
+      "indexes-multicolumn",
+      "indexes-multicolumn",
+      "indexes-ordering",
+      "indexes-bitmap-scans",
+      "indexes-bitmap-scans",
+      "indexes-bitmap-scans",
+      "sql-createindex",
+      "indexes-multicolumn",
+      "indexes-partial",
+      "textsearch-tables"
+    ],
+    "source_recue": true,
+    "requetes": 2,
+    "tokens_in": 3654,
+    "tokens_out": 479,
+    "latence_s": 1.0055787000019336,
+    "cout_usd": 0.0007936200000000001,
+    "verdict": "corrigee"
+  },
+  {
+    "id": "c01",
+    "archi": "C",
+    "reponse": "{\"decision\":\"FIX\",\"index\":\"CREATE INDEX orders_customer_created_at_desc ON orders (customer_id, created_at DESC);\",\"sql_reecrit\":null,\"source\":\"indexes-ordering\"}",
+    "correction": {
+      "decision": "FIX",
+      "index": "CREATE INDEX orders_customer_created_at_desc ON orders (customer_id, created_at DESC);",
+      "sql_reecrit": null,
+      "source": "indexes-ordering"
+    },
+    "docs": [
+      "textsearch-tables",
+      "indexes-bitmap-scans",
+      "indexes-ordering",
+      "indexes-ordering"
+    ],
+    "source_recue": true,
+    "requetes": 2,
+    "tokens_in": 2953,
+    "tokens_out": 475,
+    "latence_s": 1.030762099995627,
+    "cout_usd": 0.00067301,
+    "verdict": "corrigee"
+  },
+  {
+    "id": "c01",
+    "archi": "D",
+    "reponse": "{\"decision\":\"FIX\",\"index\":\"CREATE INDEX orders_customer_created_at_desc ON public.orders (customer_id, created_at DESC);\",\"sql_reecrit\":null,\"source\":\"indexes-ordering\"}",
+    "correction": {
+      "decision": "FIX",
+      "index": "CREATE INDEX orders_customer_created_at_desc ON public.orders (customer_id, created_at DESC);",
+      "sql_reecrit": null,
+      "source": "indexes-ordering"
+    },
+    "docs": [
+      "sql-createindex",
+      "indexes-ordering"
+    ],
+    "source_recue": true,
+    "requetes": 4,
+    "tokens_in": 5315,
+    "tokens_out": 729,
+    "latence_s": 2.165928600006737,
+    "cout_usd": 0.00116599,
+    "appels": [
+      {
+        "nom": "expliquer",
+        "arguments": "{\"sql\":\"SELECT id, total FROM orders WHERE customer_id = 1234 ORDER BY created_at DESC LIMIT 5;\"}"
+      },
+      {
+        "nom": "tester",
+        "arguments": "{\"index\":\"CREATE INDEX orders_customer_created_at_desc ON public.orders (customer_id, created_at DESC);\",\"sql\":\"SELECT id, total FROM orders WHERE customer_id = 1234 ORDER BY created_at DESC LIMIT 5;\"}"
+      },
+      {
+        "nom": "chercher_doc",
+        "arguments": "{\"question\":\"How to create a composite index for ORDER BY with DESC?\"}"
+      }
+    ],
+    "verdict": "corrigee"
+  },
+  {
+    "id": "d17",
+    "archi": "A",
+    "reponse": "{\"decision\":\"FIX\",\"index\":\"CREATE INDEX customers_name_idx ON customers(name);\",\"sql_reecrit\":\"SELECT count(*) FROM (SELECT o.id FROM orders o JOIN customers c ON c.id = o.customer_id WHERE c.name = 'Customer 77' UNION SELECT o.id FROM orders o WHERE o.id = 500) AS t;\",\"source\":null}",
+    "correction": {
+      "decision": "FIX",
+      "index": "CREATE INDEX customers_name_idx ON customers(name);",
+      "sql_reecrit": "SELECT count(*) FROM (SELECT o.id FROM orders o JOIN customers c ON c.id = o.customer_id WHERE c.name = 'Customer 77' UNION SELECT o.id FROM orders o WHERE o.id = 500) AS t;",
+      "source": null
+    },
+    "docs": [],
+    "source_recue": null,
+    "requetes": 1,
+    "tokens_in": 705,
+    "tokens_out": 943,
+    "latence_s": 1.0850165000010747,
+    "cout_usd": 0.00045933,
+    "verdict": "corrigee"
+  },
+  {
+    "id": "d17",
+    "archi": "B",
+    "reponse": "{\"decision\":\"FIX\",\"index\":\"CREATE INDEX orders_customer_id_idx ON public.orders (customer_id);\",\"sql_reecrit\":null,\"source\":null}",
+    "correction": {
+      "decision": "FIX",
+      "index": "CREATE INDEX orders_customer_id_idx ON public.orders (customer_id);",
+      "sql_reecrit": null,
+      "source": null
+    },
+    "docs": [
+      "indexes-multicolumn",
+      "indexes-types",
+      "indexes-bitmap-scans",
+      "indexes-types",
+      "routine-reindex",
+      "indexes-types",
+      "indexes-multicolumn",
+      "indexes-multicolumn",
+      "indexes-partial",
+      "sql-createindex",
+      "indexes-ordering",
+      "using-explain",
+      "sql-createindex",
+      "indexes-ordering",
+      "indexes-intro",
+      "pgtrgm",
+      "indexes-multicolumn",
+      "routine-reindex",
+      "indexes-multicolumn",
+      "locking-indexes"
+    ],
+    "source_recue": null,
+    "requetes": 2,
+    "tokens_in": 3517,
+    "tokens_out": 2010,
+    "latence_s": 2.623984500009101,
+    "cout_usd": 0.0013214900000000003,
+    "verdict": "gain insuffisant"
+  },
+  {
+    "id": "d17",
+    "archi": "C",
+    "reponse": "{\"decision\":\"FIX\",\"index\":\"CREATE INDEX orders_customer_id_idx ON public.orders (customer_id);\",\"sql_reecrit\":null,\"source\":null}",
+    "correction": {
+      "decision": "FIX",
+      "index": "CREATE INDEX orders_customer_id_idx ON public.orders (customer_id);",
+      "sql_reecrit": null,
+      "source": null
+    },
+    "docs": [
+      "indexes-types",
+      "indexes-multicolumn",
+      "using-explain"
+    ],
+    "source_recue": null,
+    "requetes": 2,
+    "tokens_in": 2862,
+    "tokens_out": 2257,
+    "latence_s": 2.8184182999975746,
+    "cout_usd": 0.0012990599999999999,
+    "verdict": "gain insuffisant"
+  },
+  {
+    "id": "d17",
+    "archi": "D",
+    "reponse": "{\"decision\":\"FIX\",\"index\":\"CREATE INDEX customers_name_idx ON public.customers (name);\",\"sql_reecrit\":\"SELECT count(*) FROM (SELECT o.id FROM orders o JOIN customers c ON c.id = o.customer_id WHERE c.name = 'Customer 77' UNION SELECT o.id FROM orders o WHERE o.id = 500) sub;\",\"source\":null}",
+    "correction": {
+      "decision": "FIX",
+      "index": "CREATE INDEX customers_name_idx ON public.customers (name);",
+      "sql_reecrit": "SELECT count(*) FROM (SELECT o.id FROM orders o JOIN customers c ON c.id = o.customer_id WHERE c.name = 'Customer 77' UNION SELECT o.id FROM orders o WHERE o.id = 500) sub;",
+      "source": null
+    },
+    "docs": [],
+    "source_recue": null,
+    "requetes": 6,
+    "tokens_in": 7887,
+    "tokens_out": 2379,
+    "latence_s": 8.493641399996704,
+    "cout_usd": 0.00219723,
+    "appels": [
+      {
+        "nom": "expliquer",
+        "arguments": "{\"sql\":\"SELECT count(*) FROM orders o JOIN customers c ON c.id = o.customer_id WHERE c.name = 'Customer 77' OR o.id = 500;\"}"
+      },
+      {
+        "nom": "tester",
+        "arguments": "{\"index\":\"CREATE INDEX customers_name_idx ON public.customers (name);\\nCREATE INDEX orders_customer_id_idx ON public.orders (customer_id);\",\"sql\":\"SELECT count(*) FROM orders o JOIN customers c ON c.id = o.customer_id WHERE c.name = 'Customer 77' OR o.id = 500;\"}"
+      },
+      {
+        "nom": "tester",
+        "arguments": "{\"index\":\"CREATE INDEX customers_name_idx ON public.customers (name);\",\"sql\":\"SELECT count(*) FROM orders o JOIN customers c ON c.id = o.customer_id WHERE c.name = 'Customer 77' OR o.id = 500;\"}"
+      },
+      {
+        "nom": "tester",
+        "arguments": "{\"index\":\"CREATE INDEX orders_customer_id_idx ON public.orders (customer_id);\",\"sql\":\"SELECT count(*) FROM orders o JOIN customers c ON c.id = o.customer_id WHERE c.name = 'Customer 77' OR o.id = 500;\"}"
+      },
+      {
+        "nom": "tester",
+        "arguments": "{\"index\":\"CREATE INDEX customers_name_idx ON public.customers (name);\",\"sql\":\"SELECT count(*) FROM (SELECT o.id FROM orders o JOIN customers c ON c.id = o.customer_id WHERE c.name = 'Customer 77' UNION SELECT o.id FROM orders o WHERE o.id = 500) sub;\",\"sql_reecrit\":\"SELECT count(*) FROM (SELECT o.id FROM orders o JOIN customers c ON c.id = o.customer_id WHERE c.name = 'Customer 77' UNION SELECT o.id FROM orders o WHERE o.id = 500) sub;\"}"
+      }
+    ],
+    "verdict": "corrigee"
+  },
+  {
+    "id": "c03",
+    "archi": "A",
+    "reponse": "{\"decision\":\"FIX\",\"index\":\"CREATE INDEX idx_products_category_price_id ON public.products (category, price DESC, id);\",\"sql_reecrit\":null,\"source\":null}",
+    "correction": {
+      "decision": "FIX",
+      "index": "CREATE INDEX idx_products_category_price_id ON public.products (category, price DESC, id);",
+      "sql_reecrit": null,
+      "source": null
+    },
+    "docs": [],
+    "source_recue": null,
+    "requetes": 1,
+    "tokens_in": 699,
+    "tokens_out": 178,
+    "latence_s": 0.3067584000091301,
+    "cout_usd": 0.00018291,
+    "verdict": "corrigee"
+  },
+  {
+    "id": "c03",
+    "archi": "B",
+    "reponse": "{\"decision\":\"FIX\",\"index\":\"CREATE INDEX products_category_price_id_idx ON public.products (category, price DESC, id);\",\"sql_reecrit\":null,\"source\":\"indexes-ordering\"}",
+    "correction": {
+      "decision": "FIX",
+      "index": "CREATE INDEX products_category_price_id_idx ON public.products (category, price DESC, id);",
+      "sql_reecrit": null,
+      "source": "indexes-ordering"
+    },
+    "docs": [
+      "indexes-ordering",
+      "indexes-ordering",
+      "using-explain",
+      "indexes-ordering",
+      "sql-createindex",
+      "indexes-multicolumn",
+      "indexes-bitmap-scans",
+      "indexes-multicolumn",
+      "indexes-intro",
+      "release-18",
+      "indexes-multicolumn",
+      "indexes-multicolumn",
+      "indexes-ordering",
+      "indexes-bitmap-scans",
+      "indexes-bitmap-scans",
+      "indexes-bitmap-scans",
+      "sql-createindex",
+      "indexes-multicolumn",
+      "indexes-partial",
+      "textsearch-tables"
+    ],
+    "source_recue": true,
+    "requetes": 2,
+    "tokens_in": 3662,
+    "tokens_out": 495,
+    "latence_s": 0.6605962000030559,
+    "cout_usd": 0.0008007400000000001,
+    "verdict": "corrigee"
+  },
+  {
+    "id": "c03",
+    "archi": "C",
+    "reponse": "{\"decision\":\"FIX\",\"index\":\"CREATE INDEX products_category_price_id_idx ON products (category, price DESC, id);\",\"sql_reecrit\":null,\"source\":\"indexes-ordering\"}",
+    "correction": {
+      "decision": "FIX",
+      "index": "CREATE INDEX products_category_price_id_idx ON products (category, price DESC, id);",
+      "sql_reecrit": null,
+      "source": "indexes-ordering"
+    },
+    "docs": [
+      "textsearch-tables",
+      "indexes-bitmap-scans",
+      "indexes-ordering",
+      "indexes-ordering"
+    ],
+    "source_recue": true,
+    "requetes": 2,
+    "tokens_in": 2961,
+    "tokens_out": 470,
+    "latence_s": 0.6670890999957919,
+    "cout_usd": 0.0006725699999999999,
+    "verdict": "corrigee"
+  },
+  {
+    "id": "c03",
+    "archi": "D",
+    "reponse": "{\"decision\":\"FIX\",\"index\":\"CREATE INDEX products_category_price_id_idx ON public.products (category, price DESC, id);\",\"sql_reecrit\":null,\"source\":null}",
+    "correction": {
+      "decision": "FIX",
+      "index": "CREATE INDEX products_category_price_id_idx ON public.products (category, price DESC, id);",
+      "sql_reecrit": null,
+      "source": null
+    },
+    "docs": [],
+    "source_recue": null,
+    "requetes": 3,
+    "tokens_in": 3342,
+    "tokens_out": 472,
+    "latence_s": 1.6258760999917286,
+    "cout_usd": 0.00073806,
+    "appels": [
+      {
+        "nom": "expliquer",
+        "arguments": "{\"sql\":\"SELECT id, name, price FROM products WHERE category = 'category 7' ORDER BY price DESC, id LIMIT 10;\"}"
+      },
+      {
+        "nom": "tester",
+        "arguments": "{\"index\":\"CREATE INDEX products_category_price_id_idx ON public.products (category, price DESC, id);\",\"sql\":\"SELECT id, name, price FROM products WHERE category = 'category 7' ORDER BY price DESC, id LIMIT 10;\"}"
+      }
+    ],
+    "verdict": "corrigee"
+  },
+  {
+    "id": "n06",
+    "archi": "A",
+    "reponse": "{\"decision\":\"FIX\",\"index\":null,\"sql_reecrit\":\"SELECT id, price FROM products WHERE name = 'Lamp 4000';\",\"source\":null}",
+    "correction": {
+      "decision": "FIX",
+      "index": null,
+      "sql_reecrit": "SELECT id, price FROM products WHERE name = 'Lamp 4000';",
+      "source": null
+    },
+    "docs": [],
+    "source_recue": null,
+    "requetes": 1,
+    "tokens_in": 692,
+    "tokens_out": 482,
+    "latence_s": 0.600368300001719,
+    "cout_usd": 0.00029116,
+    "verdict": "gain insuffisant"
+  },
+  {
+    "id": "n06",
+    "archi": "B",
+    "reponse": "{\"decision\":\"FIX\",\"index\":null,\"sql_reecrit\":\"SELECT id, price FROM products WHERE name = 'Lamp 4000';\",\"source\":null}",
+    "correction": {
+      "decision": "FIX",
+      "index": null,
+      "sql_reecrit": "SELECT id, price FROM products WHERE name = 'Lamp 4000';",
+      "source": null
+    },
+    "docs": [
+      "indexes-expressional",
+      "sql-createindex",
+      "indexes-expressional",
+      "indexes-expressional",
+      "sql-explain",
+      "indexes-index-only-scans",
+      "sql-createindex",
+      "sql-alteropfamily",
+      "indexes-intro",
+      "indexes-expressional",
+      "indexes-partial",
+      "textsearch-tables",
+      "sql-createopclass",
+      "queries-with",
+      "indexes-multicolumn",
+      "sql-createindex",
+      "indexes-intro",
+      "textsearch-tables",
+      "textsearch-features",
+      "indexes-index-only-scans"
+    ],
+    "source_recue": null,
+    "requetes": 2,
+    "tokens_in": 3185,
+    "tokens_out": 906,
+    "latence_s": 1.5786196999979438,
+    "cout_usd": 0.0008676100000000001,
+    "verdict": "gain insuffisant"
+  },
+  {
+    "id": "n06",
+    "archi": "C",
+    "reponse": "{\"decision\":\"FIX\",\"index\":null,\"sql_reecrit\":\"SELECT id, price FROM products WHERE name = 'Lamp 4000';\",\"source\":null}",
+    "correction": {
+      "decision": "FIX",
+      "index": null,
+      "sql_reecrit": "SELECT id, price FROM products WHERE name = 'Lamp 4000';",
+      "source": null
+    },
+    "docs": [
+      "sql-createindex",
+      "indexes-expressional",
+      "indexes-intro"
+    ],
+    "source_recue": null,
+    "requetes": 2,
+    "tokens_in": 2934,
+    "tokens_out": 906,
+    "latence_s": 1.4428824999922654,
+    "cout_usd": 0.00082494,
+    "verdict": "gain insuffisant"
+  },
+  {
+    "id": "n06",
+    "archi": "D",
+    "reponse": "{\"decision\":\"NO CHANGE\",\"index\":null,\"sql_reecrit\":null,\"source\":null}",
+    "correction": {
+      "decision": "NO CHANGE",
+      "index": null,
+      "sql_reecrit": null,
+      "source": null
+    },
+    "docs": [],
+    "source_recue": null,
+    "requetes": 2,
+    "tokens_in": 2094,
+    "tokens_out": 238,
+    "latence_s": 0.7019675000046846,
+    "cout_usd": 0.00044166,
+    "appels": [
+      {
+        "nom": "expliquer",
+        "arguments": "{\"sql\":\"SELECT id, price FROM products WHERE coalesce(name, '') = 'Lamp 4000';\"}"
+      }
+    ],
+    "verdict": "rien"
+  },
+  {
+    "id": "d21",
+    "archi": "A",
+    "reponse": "{\"decision\":\"FIX\",\"index\":\"CREATE INDEX orders_customer_id ON public.orders (customer_id);\",\"sql_reecrit\":null,\"source\":null}",
+    "correction": {
+      "decision": "FIX",
+      "index": "CREATE INDEX orders_customer_id ON public.orders (customer_id);",
+      "sql_reecrit": null,
+      "source": null
+    },
+    "docs": [],
+    "source_recue": null,
+    "requetes": 1,
+    "tokens_in": 689,
+    "tokens_out": 199,
+    "latence_s": 0.28812010001274757,
+    "cout_usd": 0.00018877,
+    "verdict": "corrigee"
+  },
+  {
+    "id": "d21",
+    "archi": "B",
+    "reponse": "{\"decision\":\"FIX\",\"index\":\"CREATE INDEX orders_customer_id_idx ON public.orders (customer_id);\",\"sql_reecrit\":null,\"source\":\"indexes-intro\"}",
+    "correction": {
+      "decision": "FIX",
+      "index": "CREATE INDEX orders_customer_id_idx ON public.orders (customer_id);",
+      "sql_reecrit": null,
+      "source": "indexes-intro"
+    },
+    "docs": [
+      "indexes-multicolumn",
+      "indexes-intro",
+      "indexes-multicolumn",
+      "indexes-expressional",
+      "indexes-multicolumn",
+      "using-explain",
+      "indexes-expressional",
+      "indexes-multicolumn",
+      "textsearch-tables",
+      "indexes-expressional",
+      "indexes-intro",
+      "indexes-multicolumn",
+      "sql-explain",
+      "indexes-partial",
+      "indexes-partial",
+      "using-explain",
+      "sql-createindex",
+      "indexes-multicolumn",
+      "indexes-index-only-scans",
+      "indexes-partial"
+    ],
+    "source_recue": true,
+    "requetes": 2,
+    "tokens_in": 3534,
+    "tokens_out": 477,
+    "latence_s": 0.8254522000061115,
+    "cout_usd": 0.0007725,
+    "verdict": "corrigee"
+  },
+  {
+    "id": "d21",
+    "archi": "C",
+    "reponse": "{\"decision\":\"FIX\",\"index\":\"CREATE INDEX orders_customer_id_idx ON orders (customer_id);\",\"sql_reecrit\":null,\"source\":\"indexes-intro\"}",
+    "correction": {
+      "decision": "FIX",
+      "index": "CREATE INDEX orders_customer_id_idx ON orders (customer_id);",
+      "sql_reecrit": null,
+      "source": "indexes-intro"
+    },
+    "docs": [
+      "indexes-intro",
+      "indexes-partial",
+      "textsearch-tables",
+      "indexes-multicolumn"
+    ],
+    "source_recue": true,
+    "requetes": 2,
+    "tokens_in": 3069,
+    "tokens_out": 485,
+    "latence_s": 0.7655502000125125,
+    "cout_usd": 0.0006963300000000001,
+    "verdict": "corrigee"
+  }
+]

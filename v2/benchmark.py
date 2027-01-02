@@ -32,12 +32,12 @@ FORMAT = """a single JSON object and nothing else:
 - source: only the page name of the documentation excerpt you relied on, such as "sql-analyze", without version or title. null if you did not use one.
 - If the query does not need to change, or cannot be made at least twice as fast, answer NO CHANGE with null everywhere else."""
 
-SYSTEM_ABC = f"""You are a PostgreSQL 18 performance expert. You receive a database schema and one query.
+SYSTEM_ABC = f"""You are a PostgreSQL 19 performance expert. You receive a database schema and one query.
 Decide whether the query needs a fix: one index, one rewritten query, or both.
 If documentation excerpts are provided, use them only when they are relevant.
 Answer with {FORMAT}"""
 
-SYSTEM_D = f"""You are a PostgreSQL 18 performance expert. You receive a database schema and one query.
+SYSTEM_D = f"""You are a PostgreSQL 19 performance expert. You receive a database schema and one query.
 1. Always call expliquer on the query first.
 2. If it is already fast (under 1 ms), change nothing.
 3. Otherwise, look for the right technique with chercher_doc, then prove your fix with tester.
@@ -87,7 +87,7 @@ def juger(correction, cas):
             return "lignes differentes"
         if cas["ordre"] and reecrit and not meme_ordre(cas["sql"], reecrit):
             return "lignes differentes"
-    except (psycopg.Error, ValueError):
+    except (psycopg.Error, ValueError, AttributeError):      # AttributeError : une liste ou un objet au lieu d'un texte SQL
         return "erreur sql"
     return "corrigee" if prouve({"nom": "tester", "resultat": r}) else "gain insuffisant"
 
@@ -221,7 +221,7 @@ def tableau(resultats, liste_cas):
 
     print(f"\n{len(ids)} cas complets sur {len(liste_cas)}\n{'':<24}" + "".join(f"{x:>12}" for x in ARCHIS))
     ligne("réussis", lambda g: sum(reussi(r) for r in g))
-    for famille in ("classique", "difficile", "rien"):
+    for famille in ("classique", "difficile", "rien", "nouveaute"):
         n = sum(c["famille"] == famille for c in complets)
         ligne(f"  {famille} / {n}", lambda g: sum(reussi(r) for r in g if par_id[r["id"]]["famille"] == famille))
     for verdict in ("illisible", "echec", "erreur sql", "lignes differentes"):
